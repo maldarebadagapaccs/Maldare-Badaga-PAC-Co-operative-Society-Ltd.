@@ -24,10 +24,10 @@ const names = {
 const slides = [
   {
     image:'maldare.jpg',
-    tag:['Serving Kodagu since 1976','1976ರಿಂದ ಕೊಡಗಿನ ಸೇವೆಯಲ್ಲಿ'],
-    first:['Rooted in Kodagu.','ಕೊಡಗಿನಲ್ಲಿ ನಮ್ಮ ಬೇರು.'],
-    second:['Growing together.','ಒಟ್ಟಾಗಿ ಬೆಳೆಯೋಣ.'],
-    body:['Maldare Badaga Primary Agricultural Credit Co-operative Society Ltd. supports local farmers and families with loans, savings and agricultural services.','ಮಾಲ್ದಾರೆ ಬಾಡಗ ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘವು ರೈತರು ಮತ್ತು ಕುಟುಂಬಗಳಿಗೆ ಸಾಲ, ಉಳಿತಾಯ ಹಾಗೂ ಕೃಷಿ ಸೇವೆಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.'],
+    tag:['Kodagu · Established 1976','ಕೊಡಗು · ಸ್ಥಾಪನೆ 1976'],
+    first:['Maldare Badaga','ಮಾಲ್ದಾರೆ ಬಾಡಗ'],
+    second:['Co-operative Society','ಸಹಕಾರ ಸಂಘ'],
+    body:['Members can apply for agricultural and gold loans or choose a savings or fixed deposit.','ಸದಸ್ಯರಿಗೆ ಕೃಷಿ ಸಾಲ, ಚಿನ್ನಾಭರಣ ಸಾಲ ಮತ್ತು ಠೇವಣಿ ಸೌಲಭ್ಯಗಳು ಲಭ್ಯ.'],
     links:[['loans','Explore Loans','ಸಾಲಗಳ ವಿವರ'],['deposits','View Deposits','ಠೇವಣಿಗಳ ವಿವರ']]
   },
   {
