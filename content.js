@@ -11,8 +11,10 @@ const names = {
   fd: ['FD Calculator','ಠೇವಣಿ ಲೆಕ್ಕಾಚಾರ'],
   member: ['Membership','ಸದಸ್ಯತ್ವ'],
   visit: ['Branch Locator','ಶಾಖೆಯ ಸ್ಥಳ'],
-  faq: ['Common Questions','ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು'],
   team: ['Board & Staff','ಮಂಡಳಿ ಹಾಗೂ ಸಿಬ್ಬಂದಿ'],
+  staff: ['Branch staff','ಶಾಖೆಯ ಸಿಬ್ಬಂದಿ'],
+  statements: ['Financial Statements','ಹಣಕಾಸು ವಿವರಗಳು'],
+  rates: ['Interest Rates','ಬಡ್ಡಿದರಗಳು'],
   society: ['Maldare Badaga','ಮಾಲ್ದಾರೆ ಬಾಡಗ'],
   sub: ['PAC Co-operative Society Ltd.','ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ ನಿಯಮಿತ'],
   full: ['Maldare Badaga Primary Agricultural Credit Co-operative Society Ltd.','ಮಾಲ್ದಾರೆ ಬಾಡಗ ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ ನಿಯಮಿತ'],
@@ -21,6 +23,62 @@ const names = {
   call: ['Call the branch','ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ'],
   search: ['Search','ಹುಡುಕಿ']
 };
+const branchStaff = [
+  {photo:'staff-3.jpg', name:['Priya C. T.','ಪ್ರಿಯ ಸಿ. ಟಿ.'], role:['Accountant','ಲೆಕ್ಕಿಗರು']},
+  {photo:'staff-2.jpg', name:['Nikhitha K. S.','ನಿಖಿತ ಕೆ. ಎಸ್.'], role:['Clerk','ಗುಮಾಸ್ತರು']},
+  {photo:'staff-1.jpg', name:['G. C. Gagan','ಜಿ. ಸಿ. ಗಗನ್'], role:['Attender','ಪರಿಚಾರಕರು']}
+];
+
+// Kannada rate sheet with a separate correction to the gold jewellery loan rate.
+const interestRates = {
+  effective: ['1 October 2021','1 ಅಕ್ಟೋಬರ್ 2021'],
+  // Upper limit in days, general rate, senior citizen rate.
+  deposits: [
+    [45, 4.50, 5.00],
+    [90, 5.00, 5.50],
+    [180, 6.00, 6.50],
+    [365, 7.50, 8.00]
+  ],
+  loans: [
+    ['KCC loan','ಕೆಸಿಸಿ ಸಾಲ',0],
+    ['Medium-term loan','ಮಧ್ಯಮಾವಧಿ ಸಾಲ',3],
+    ['Surety loan','ಜಾಮೀನು ಸಾಲ',11],
+    ['Document loan','ದಾಖಲಾತಿ ಸಾಲ',11],
+    ['Pledge loan','ಈಡು ಸಾಲ',11],
+    ['Gold jewellery loan','ಚಿನ್ನಾಭರಣ ಸಾಲ',9.90],
+    ['Self-help group loan','ಸ್ವಸಹಾಯ ಸಂಘದ ಸಾಲ',11],
+    ['JLG loan','ಜೆಎಲ್‌ಜಿ ಸಾಲ',11],
+    ['Pigmy overdraft','ಪಿಗ್ಮಿ ಓವರ್‌ಡ್ರಾಫ್ಟ್',13],
+    ['Loan against deposit','ಠೇವಣಿ ಆಧಾರಿತ ಸಾಲ',['Deposit rate + 2 percentage points','ಠೇವಣಿ ಬಡ್ಡಿದರ + 2%']]
+  ]
+};
+
+// List approved public PDFs from assets/ here, newest first.
+// Each entry has a year, a file name and a title pair [English, Kannada].
+const financialStatements = [];
+if(typeof module!=='undefined' && module.exports) module.exports={financialStatements};
+
+// The branch board gives no dates for its first four entries or end date for the last.
+// Keep the roll separate from the nine photos supplied for the gallery.
+const presidents = {
+  madappa: ['C. N. Madappa','ಸಿ. ಎನ್. ಮಾದಪ್ಪ'],
+  achaiah: ['M. B. Achaiah','ಎಂ. ಬಿ. ಅಚ್ಚಯ್ಯ'],
+  somanna: ['P. M. Somanna','ಪಿ. ಎಂ. ಸೋಮಣ್ಣ'],
+  'mk-subbaiah': ['M. K. Subbaiah','ಎಂ. ಕೆ. ಸುಬ್ಬಯ್ಯ'],
+  nanjappa: ['M. M. Nanjappa','ಎಂ. ಎಂ. ನಂಜಪ್ಪ'],
+  manjunath: ['M. S. Manjunath','ಎಂ. ಎಸ್. ಮಂಜುನಾಥ'],
+  kaverappa: ['M. T. Kaverappa','ಎಂ. ಟಿ. ಕಾವೇರಪ್ಪ'],
+  ayyappa: ['N. S. Ayyappa','ಎನ್. ಎಸ್. ಅಯ್ಯಪ್ಪ'],
+  subbaiah: ['C. A. Subbaiah','ಸಿ. ಎ. ಸುಬ್ಬಯ್ಯ'],
+  ganesh: ['T. N. Ganesh','ಟಿ. ಎನ್. ಗಣೇಶ್']
+};
+const presidentPhotos = ['madappa','somanna','mk-subbaiah','nanjappa','manjunath','kaverappa','ayyappa','ganesh','subbaiah'];
+const presidentTerms = [
+  ['madappa'],['achaiah'],['somanna'],['mk-subbaiah'],
+  ['achaiah',1977,1978],['nanjappa',1978,1980],['manjunath',1981,1983],
+  ['kaverappa',1983,1986],['ayyappa',1987,1991],['subbaiah',1991,1996],
+  ['ganesh',1996,1999],['subbaiah',1999]
+];
 const slides = [
   {
     image:'maldare.jpg',
@@ -35,7 +93,7 @@ const slides = [
     tag:['Agricultural services','ಕೃಷಿ ಸೇವೆಗಳು'],
     first:['From planting','ಬಿತ್ತನೆಯಿಂದ'],
     second:['to harvest.','ಕೊಯ್ಲಿನವರೆಗೆ.'],
-    body:['Find seeds, fertilisers and tools for your farm. Ask us about seasonal credit and loans against black pepper.','ನಿಮ್ಮ ಕೃಷಿಗೆ ಬೇಕಾದ ಬಿತ್ತನೆ ಬೀಜ, ಗೊಬ್ಬರ ಮತ್ತು ಉಪಕರಣಗಳು ಇಲ್ಲಿ ಲಭ್ಯ. ಹಂಗಾಮಿ ಸಾಲ ಮತ್ತು ಕರಿಮೆಣಸು ಈಡು ಸಾಲದ ಬಗ್ಗೆ ವಿಚಾರಿಸಿ.'],
+    body:['Get seeds and fertilisers for your farm. Ask the branch about storage for coffee and black pepper.','ಬಿತ್ತನೆ ಬೀಜ ಮತ್ತು ಗೊಬ್ಬರ ಇಲ್ಲಿ ಲಭ್ಯ. ಕಾಫಿ ಮತ್ತು ಕರಿಮೆಣಸು ಸಂಗ್ರಹಣೆಯ ಬಗ್ಗೆ ಶಾಖೆಯಲ್ಲಿ ವಿಚಾರಿಸಿ.'],
     links:[['farm','Farm Services','ಕೃಷಿ ಸೇವೆಗಳು'],['loans','Explore Loans','ಸಾಲಗಳ ವಿವರ']]
   },
   {
@@ -48,12 +106,10 @@ const slides = [
   }
 ];
 const quickLinks = [
-  ['emi','Calculator','Plan your loan','ಮಾಸಿಕ ಕಂತಿನ ಅಂದಾಜು'],
-  ['fd','ChartNoAxesCombined','Estimate returns','ಮುಕ್ತಾಯದ ಮೊತ್ತ'],
-  ['member','UsersRound','How to join','ಸದಸ್ಯರಾಗುವ ವಿಧಾನ'],
-  ['visit','MapPin','Find us in Maldare','ಮಾಲ್ದಾರೆ ಶಾಖೆ']
+  ['emi','Calculator'], ['fd','ChartNoAxesCombined'],
+  ['member','UsersRound'], ['visit','MapPin']
 ];
-// Icon, bilingual product title, bilingual detail.
+// Icon, bilingual product title, bilingual detail, optional search terms.
 const catalogue = {
   loans: [
     ['Sprout','Agricultural Loans','ಕೃಷಿ ಸಾಲ','Short and medium-term credit for crop production. Tell the branch which crop you grow, the costs you expect and when you plan to harvest.','ಬೆಳೆ ಉತ್ಪಾದನೆಗೆ ಅಲ್ಪಾವಧಿ ಮತ್ತು ಮಧ್ಯಮಾವಧಿ ಸಾಲ. ನೀವು ಬೆಳೆಯುವ ಬೆಳೆ, ನಿರೀಕ್ಷಿತ ವೆಚ್ಚ ಮತ್ತು ಕೊಯ್ಲಿನ ಸಮಯವನ್ನು ಶಾಖೆಗೆ ತಿಳಿಸಿ.'],
@@ -76,14 +132,8 @@ const catalogue = {
   ],
   farm: [
     ['Wheat','Seeds & Fertilisers','ಬೀಜ ಮತ್ತು ಗೊಬ್ಬರ','Members can enquire about sowing seeds, manure and chemical fertilisers. Call with the crop name and quantity to check stock before travelling.','ಸದಸ್ಯರಿಗೆ ಬಿತ್ತನೆ ಬೀಜ, ಸಾವಯವ ಮತ್ತು ರಾಸಾಯನಿಕ ಗೊಬ್ಬರ ದೊರೆಯುತ್ತದೆ. ಬರುವ ಮೊದಲು ಬೆಳೆಯ ಹೆಸರು ಮತ್ತು ಬೇಕಾದ ಪ್ರಮಾಣ ತಿಳಿಸಿ ದಾಸ್ತಾನು ವಿಚಾರಿಸಿ.'],
-    ['Tractor','Farm Equipment','ಕೃಷಿ ಉಪಕರಣಗಳು','Contact the society about agricultural implements. Describe the work you need to do and ask about available tools, prices and collection.','ಕೃಷಿ ಉಪಕರಣಗಳಿಗಾಗಿ ಸಂಘವನ್ನು ಸಂಪರ್ಕಿಸಿ. ಮಾಡಬೇಕಾದ ಕೆಲಸವನ್ನು ವಿವರಿಸಿ, ಲಭ್ಯವಿರುವ ಉಪಕರಣಗಳು, ಬೆಲೆ ಮತ್ತು ಪಡೆಯುವ ವಿಧಾನದ ಬಗ್ಗೆ ವಿಚಾರಿಸಿ.'],
+    ['Warehouse','Agricultural Storage','ಕೃಷಿ ಉತ್ಪನ್ನಗಳ ಸಂಗ್ರಹಣೆ','Members can store coffee and black pepper at the society. Before bringing your produce, call the Maldare branch to check available space, storage charges and how long you can store it.','ಸದಸ್ಯರು ಸಂಘದ ಗೋದಾಮಿನಲ್ಲಿ ಕಾಫಿ ಮತ್ತು ಕರಿಮೆಣಸು ಸಂಗ್ರಹಿಸಬಹುದು. ಉತ್ಪನ್ನಗಳನ್ನು ತರುವ ಮೊದಲು ಸ್ಥಳಾವಕಾಶ, ಸಂಗ್ರಹಣಾ ಶುಲ್ಕ ಮತ್ತು ಅವಧಿಯ ಬಗ್ಗೆ ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ ವಿಚಾರಿಸಿ.','coffee black pepper farm warehouse godown ಕಾಫಿ ಕರಿಮೆಣಸು ಮೆಣಸು ಗೋದಾಮು'],
     ['BookOpen','Farmer Guidance','ರೈತರಿಗೆ ಮಾರ್ಗದರ್ಶನ','The society helps members learn modern cultivation practices. Ask the branch about guidance for your crop and upcoming opportunities to learn.','ಆಧುನಿಕ ಕೃಷಿ ವಿಧಾನಗಳನ್ನು ಕಲಿಯಲು ಸಂಘವು ಸದಸ್ಯರಿಗೆ ನೆರವಾಗುತ್ತದೆ. ನಿಮ್ಮ ಬೆಳೆಗೆ ಸಂಬಂಧಿಸಿದ ಮಾರ್ಗದರ್ಶನ ಮತ್ತು ತರಬೇತಿ ಅವಕಾಶಗಳ ಬಗ್ಗೆ ವಿಚಾರಿಸಿ.']
   ]
 };
 const villages = ['Maldare, Kodagu Srirangapatna, Badaga Banangala, Karadigodu, Chennangi and Gudlur','ಮಾಲ್ದಾರೆ, ಕೊಡಗು ಶ್ರೀರಂಗಪಟ್ಟಣ, ಬಾಡಗ ಬಾಣಂಗಾಲ, ಕರಡಿಗೋಡು, ಚೆನ್ನಂಗಿ ಮತ್ತು ಗುಡ್ಲೂರು'];
-const questions = [
-  ['Which villages does the society serve?','ಸಂಘದ ಸೇವೆ ಯಾವ ಗ್ರಾಮಗಳಲ್ಲಿ ಲಭ್ಯ?',villages[0]+'. Call to confirm membership eligibility for your address.',villages[1]+'. ನಿಮ್ಮ ವಿಳಾಸಕ್ಕೆ ಸದಸ್ಯತ್ವದ ಅರ್ಹತೆಯನ್ನು ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.'],
-  ['How do I apply for a loan?','ಸಾಲಕ್ಕೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದು ಹೇಗೆ?','Call or visit the Maldare branch with your loan purpose and approximate amount. Staff can explain membership requirements, documents, security and repayment terms for that loan.','ಸಾಲದ ಉದ್ದೇಶ ಮತ್ತು ಅಂದಾಜು ಮೊತ್ತದೊಂದಿಗೆ ಮಾಲ್ದಾರೆ ಶಾಖೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ. ಸದಸ್ಯತ್ವ, ದಾಖಲೆಗಳು, ಭದ್ರತೆ ಮತ್ತು ಮರುಪಾವತಿ ಷರತ್ತುಗಳನ್ನು ಸಿಬ್ಬಂದಿ ವಿವರಿಸುತ್ತಾರೆ.'],
-  ['Where can I check today’s interest rates?','ಇಂದಿನ ಬಡ್ಡಿದರಗಳನ್ನು ಎಲ್ಲಿ ತಿಳಿಯಬಹುದು?','Call +91 94833 93842 for the latest loan and deposit rates. The calculators use example rates that you can change.','ಸಾಲ ಮತ್ತು ಠೇವಣಿಗಳ ಇಂದಿನ ಬಡ್ಡಿದರಗಳಿಗಾಗಿ +91 94833 93842 ಗೆ ಕರೆ ಮಾಡಿ. ಲೆಕ್ಕಾಚಾರದಲ್ಲಿ ನೀಡಿರುವ ಉದಾಹರಣೆ ದರಗಳನ್ನು ನೀವು ಬದಲಾಯಿಸಬಹುದು.'],
-  ['When can I visit the branch?','ಶಾಖೆಗೆ ಯಾವಾಗ ಭೇಟಿ ನೀಡಬಹುದು?','Please call before travelling to confirm opening hours, holidays and which documents to bring for your visit.','ಶಾಖೆಯ ಕೆಲಸದ ಸಮಯ, ರಜೆಗಳು ಮತ್ತು ತರಬೇಕಾದ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಪ್ರಯಾಣಕ್ಕೂ ಮೊದಲು ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.']
-];

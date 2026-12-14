@@ -3,11 +3,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 process.chdir(__dirname);
 const read = file => fs.readFileSync(file,'utf8');
-const types = {'.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
+const {financialStatements} = require('./content.js');
+const types = {'.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.pdf':'application/pdf'};
 const dataURL = file => 'data:'+types[path.extname(file)]+';base64,'+fs.readFileSync(file).toString('base64');
 const images = Object.fromEntries(fs.readdirSync('assets')
   .filter(name=>types[path.extname(name)]?.startsWith('image/'))
   .map(name=>[name,dataURL('assets/'+name)]));
+for(const {file} of financialStatements){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.pdf$/.test(file)) throw Error('Invalid statement filename: '+file);
+  images[file]=dataURL('assets/'+file);
+}
 const styles = read('style.css').replace(/assets\/fonts\/[\w.-]+\.woff2/g,dataURL);
 const licenses = ['assets/lucide-LICENSE.txt',...fs.readdirSync('assets/fonts').filter(name=>name.endsWith('.txt')).map(name=>'assets/fonts/'+name)]
   .map(file=>read(file)).join('\n\n');
