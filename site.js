@@ -13,14 +13,21 @@ let size = Number(preference('size')) || 0;
 let currentSlide = 0, category = 'loans', expanded = false;
 const t = (en,kannada) => kn ? kannada : en;
 const label = key => t(...names[key]);
-const icon = (name,w=20) => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+const asset = name => window.siteImages?.[name] || 'assets/'+name;
+function icon(name,w=20){
+  if(typeof icons==='undefined'){
+    const symbol={Search:'⌕',Menu:'☰',X:'×',ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ChevronDown:'⌄',ChevronRight:'›',ArrowUpRight:'↗'}[name];
+    return symbol ? `<span aria-hidden="true" style="font-size:${w}px">${symbol}</span>` : '';
+  }
+  return `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+}
 const phone = '+91 94833 93842';
 const action = (key,title=label(key),cls='') => `<button class="${cls}" data-go="${key}">${title}</button>`;
 const iconBtn = (key,symbol,title) => `<button class="icon-btn" data-go="${key}" aria-label="${title}" title="${title}">${icon(symbol,22)}</button>`;
 const call = (text,cls='') => `<a href="tel:+919483393842" class="${cls}">${icon('Phone',18)}${text}</a>`;
 const external = (url,text,cls='') => `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const itemName = item => t(item[1],item[2]);
-const logo = () => `<a class="brand" href="#home"><img width="58" height="58" src="assets/emblem.svg" alt=""><span>${label('society')}<small>${label('sub')}</small></span></a>`;
+const logo = () => `<a class="brand" href="#home"><img width="58" height="58" src="${asset('emblem.svg')}" alt=""><span>${label('society')}<small>${label('sub')}</small></span></a>`;
 const eyebrow = text => `<div class="eyebrow">${text}</div>`;
 const productKey = (type,i) => type+'-'+i;
 function dropdown(type,links) {
@@ -72,7 +79,7 @@ function slideText(){
 function hero(){
   const descriptions=[t('Maldare branch exterior','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ'),t('Robusta coffee cherries in Kodagu','ಕೊಡಗಿನ ರೊಬಸ್ಟಾ ಕಾಫಿ ಹಣ್ಣುಗಳು'),t('Fields in Balamuri, Kodagu','ಕೊಡಗಿನ ಬಲಮುರಿಯ ಗದ್ದೆಗಳು')];
   return `<section class="hero" aria-label="${t('Highlights','ಮುಖ್ಯಾಂಶಗಳು')}">
-    ${slides.map((s,i)=>`<img alt="${descriptions[i]}" aria-hidden="${i!==currentSlide}" src="assets/${s.image}" class="scene ${i===currentSlide?'shown':''}" fetchpriority="${i?'low':'high'}">`).join('')}
+    ${slides.map((s,i)=>`<img alt="${descriptions[i]}" aria-hidden="${i!==currentSlide}" src="${asset(s.image)}" class="scene ${i===currentSlide?'shown':''}" fetchpriority="${i?'low':'high'}">`).join('')}
     <div class="wrap">
       <div id="slideText" aria-live="polite" aria-atomic="true">${slideText()}</div>
       <div class="row controls">
@@ -104,13 +111,13 @@ function portraits(){
     ['subbaiah',t('C. A. Subbaiah','ಸಿ. ಎ. ಸುಬ್ಬಯ್ಯ'),t('President','ಅಧ್ಯಕ್ಷರು')],
     ['valsaraju',t('M. G. Valsaraju','ಎಂ. ಜಿ. ವಲ್ಸರಾಜು'),t('Chief Executive Officer','ಮುಖ್ಯ ಕಾರ್ಯನಿರ್ವಹಣಾಧಿಕಾರಿ')]
   ];
-  return people.map(([src,name,role])=>`<figure><img src="assets/${src}.jpg" loading="lazy" alt="${name}" width="112" height="140">
+  return people.map(([src,name,role])=>`<figure><img src="${asset(src+'.jpg')}" loading="lazy" alt="${name}" width="112" height="140">
     <figcaption><strong>${name}</strong>${role}</figcaption></figure>`).join('');
 }
 function about(){
   return `<section id="about" class="pale">
     <div class="wrap section split">
-      <div class="photo"><img loading="lazy" src="assets/hills.webp" alt="${t('Areca palms and paddy fields in Balamuri, Kodagu','ಕೊಡಗಿನ ಬಲಮುರಿಯ ಅಡಿಕೆ ತೋಟ ಮತ್ತು ಗದ್ದೆ')}">
+      <div class="photo"><img loading="lazy" src="${asset('hills.webp')}" alt="${t('Areca palms and paddy fields in Balamuri, Kodagu','ಕೊಡಗಿನ ಬಲಮುರಿಯ ಅಡಿಕೆ ತೋಟ ಮತ್ತು ಗದ್ದೆ')}">
       <div class="date">${icon('Landmark',31)}<span>${t('Established','ಸ್ಥಾಪನೆ')}<strong>${t('27 November 1976','27 ನವೆಂಬರ್ 1976')}</strong></span></div></div>
       <div>${eyebrow(label('about'))}
         <h2>${t('A co-operative built by its members','ಸದಸ್ಯರು ಕಟ್ಟಿದ ಸಹಕಾರ ಸಂಘ')}</h2>
@@ -145,7 +152,7 @@ function contact(){
   </div></section>`;
 }
 function areaMap(){
-  if(!navigator.onLine)return `<img class="offline" src="assets/maldare.jpg" alt="${t('Maldare branch exterior','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ')}">`;
+  if(!navigator.onLine)return `<img class="offline" src="${asset('maldare.jpg')}" alt="${t('Maldare branch exterior','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ')}">`;
   return `<iframe title="${t('Maldare area map','ಮಾಲ್ದಾರೆ ನಕ್ಷೆ')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Maldare%2C%20Karnataka&amp;z=15&amp;hl=${kn?'kn':'en'}&amp;output=embed" allowfullscreen></iframe>`;
 }
 for(const event of ['online','offline'])window.addEventListener(event,()=>{$('.map').innerHTML=areaMap()});

@@ -1,6 +1,8 @@
 # Maldare Badaga PAC Co-operative Society Ltd.
 
-Open [index.html](index.html) directly in a browser. No installation or build step is needed. To host the site, put index.html, style.css, content.js, site.js and the complete assets folder together in the web root. Keep the supplied font and icon licenses. The ZIP contains the website files for hosting.
+For GitHub Pages, upload **[github-ready/index.html](github-ready/index.html)** directly to the root of the published branch, replacing the existing index.html. This single file includes all photos, fonts, licenses, styles, icons and scripts. Leave the CNAME file unchanged. GitHub Pages does not extract ZIP files automatically.
+
+For local editing, open [index.html](index.html) in the project root. This version needs style.css, content.js, site.js and the complete assets folder next to it. After editing, run `node build-pages.cjs` to regenerate the single-file copy. The ZIP holds the multi-file version and must be extracted before hosting.
 
 ## Editing the site
 
