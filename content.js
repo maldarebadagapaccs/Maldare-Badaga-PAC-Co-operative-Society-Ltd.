@@ -14,6 +14,9 @@ const names = {
   team: ['Board & Staff','ಮಂಡಳಿ ಹಾಗೂ ಸಿಬ್ಬಂದಿ'],
   staff: ['Branch staff','ಶಾಖೆಯ ಸಿಬ್ಬಂದಿ'],
   statements: ['Financial Statements','ಹಣಕಾಸು ವಿವರಗಳು'],
+  events: ['Event Gallery','ಕಾರ್ಯಕ್ರಮಗಳ ಚಿತ್ರಸಂಪುಟ'],
+  documents: ['Documents & Licences','ದಾಖಲೆಗಳು ಮತ್ತು ಪರವಾನಗಿಗಳು'],
+  meeting: ['Board Meeting','ಆಡಳಿತ ಮಂಡಳಿ ಸಭೆ'],
   rates: ['Interest Rates','ಬಡ್ಡಿದರಗಳು'],
   society: ['Maldare Badaga','ಮಾಲ್ದಾರೆ ಬಾಡಗ'],
   sub: ['PAC Co-operative Society Ltd.','ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ ನಿಯಮಿತ'],
@@ -23,15 +26,44 @@ const names = {
   call: ['Call the branch','ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ'],
   search: ['Search','ಹುಡುಕಿ']
 };
+// Group photos by row so different aspect ratios fit without cropping.
+const eventRows = [
+  [
+    {file:'event-gathering.jpg',title:['Society gathering','ಸಂಘದ ಕಾರ್ಯಕ್ರಮ'],width:1280,height:960},
+    {file:'event-team.jpg',title:['A group photo at the branch','ಶಾಖೆಯಲ್ಲಿ ಸಮೂಹ ಚಿತ್ರ'],width:1280,height:1280}
+  ],
+  [
+    {file:'event-reception.jpg',title:['At the reception counter','ಸ್ವಾಗತ ಕೌಂಟರ್ ಬಳಿ'],width:1280,height:720},
+    {file:'event-office.jpg',title:['Inside the branch office','ಶಾಖೆಯ ಕಚೇರಿಯಲ್ಲಿ'],width:1280,height:720}
+  ],
+  [
+    {file:'event-06.jpg',title:['Branch team','ಶಾಖೆಯ ತಂಡ'],width:1280,height:960},
+    {file:'event-05.jpg',title:['Presentation ceremony','ಪ್ರದಾನ ಸಮಾರಂಭ'],width:720,height:1280},
+    {file:'event-07.jpg',title:['Group photo at the gathering','ಕಾರ್ಯಕ್ರಮದ ಸಮೂಹ ಚಿತ್ರ'],width:1280,height:960}
+  ],
+  [
+    {file:'event-08.jpg',title:['On the dais','ವೇದಿಕೆಯ ಮೇಲೆ'],width:1280,height:960},
+    {file:'event-09.jpg',title:['Document handover','ದಾಖಲೆ ಹಸ್ತಾಂತರ'],width:1280,height:960},
+    {file:'event-10.jpg',title:['Meeting in progress','ಸಭೆಯ ಚರ್ಚೆ'],width:1280,height:960}
+  ],
+  [
+    {file:'event-11.jpg',title:['Gift presentation','ಉಡುಗೊರೆ ವಿತರಣೆ'],width:1280,height:960},
+    {file:'event-12.jpg',title:['In the meeting hall','ಸಭಾಂಗಣದಲ್ಲಿ'],width:1280,height:960},
+    {file:'event-13.jpg',title:['Decorations at the branch','ಶಾಖೆಯ ಅಲಂಕಾರ'],width:1280,height:960}
+  ]
+];
+const eventPhotos = eventRows.flat();
+
 const branchStaff = [
   {photo:'staff-3.jpg', name:['Priya C. T.','ಪ್ರಿಯ ಸಿ. ಟಿ.'], role:['Accountant','ಲೆಕ್ಕಿಗರು']},
   {photo:'staff-2.jpg', name:['Nikhitha K. S.','ನಿಖಿತ ಕೆ. ಎಸ್.'], role:['Clerk','ಗುಮಾಸ್ತರು']},
-  {photo:'staff-1.jpg', name:['G. C. Gagan','ಜಿ. ಸಿ. ಗಗನ್'], role:['Attender','ಪರಿಚಾರಕರು']}
+  {photo:'staff-1.jpg', name:['G. C. Gagan','ಜಿ. ಸಿ. ಗಗನ್'], role:['Attender','ಪರಿಚಾರಕರು']},
+  {photo:'staff-soma.png', name:['Y. N. Soma','ವೈ. ಎನ್. ಸೋಮ'], role:['Sales Attender','ಮಾರಾಟ ಪರಿಚಾರಕರು'], enhancement:'soma'},
+  {photo:'staff-mohan.png', name:['P. K. Mohan','ಪಿ. ಕೆ. ಮೋಹನ'], role:['Pigmy Collector','ಪಿಗ್ಮಿ ಸಂಗ್ರಹಕಾರರು'], enhancement:'mohan'}
 ];
 
-// Kannada rate sheet with a separate correction to the gold jewellery loan rate.
+// Rates confirmed by the society.
 const interestRates = {
-  effective: ['1 October 2021','1 ಅಕ್ಟೋಬರ್ 2021'],
   // Upper limit in days, general rate, senior citizen rate.
   deposits: [
     [45, 4.50, 5.00],
@@ -53,10 +85,55 @@ const interestRates = {
   ]
 };
 
-// List approved public PDFs from assets/ here, newest first.
-// Each entry has a year, a file name and a title pair [English, Kannada].
-const financialStatements = [];
-if(typeof module!=='undefined' && module.exports) module.exports={financialStatements};
+// Preserve the report's column order. Page two gives no amount for fertiliser.
+const financialStatements = [{
+  year:'2025–26',
+  file:'financial-report-2025-26.pdf',
+  tables:[
+    {
+      title:['Capital, funds and liabilities','ಬಂಡವಾಳ, ನಿಧಿಗಳು ಮತ್ತು ಹೊಣೆಗಾರಿಕೆಗಳು'],
+      rows:[
+        ['Share capital','ಪಾಲು ಬಂಡವಾಳ','1,07,56,435.00'],
+        ['Society welfare fund','ಸಂಘದ ಕ್ಷೇಮನಿಧಿ','94,76,147.96'],
+        ['Other funds','ಇತರೆ ನಿಧಿಗಳು','39,81,588.92'],
+        ['Depreciation','ಸವಕಳಿ','76,22,339.79'],
+        ['Deposits','ಠೇವಣಿಗಳು','20,03,63,127.18'],
+        ['Borrowings','ಪಡೆದ ಸಾಲಗಳು','4,55,55,106.00'],
+        ['Reserves','ಕಾಯ್ದಿರಿಸಿದ್ದು','2,32,51,207.50'],
+        ['Net profit','ನಿವ್ವಳ ಲಾಭ','28,89,308.04']
+      ]
+    },
+    {
+      title:['Assets and loans','ಆಸ್ತಿಗಳು ಮತ್ತು ಸಾಲಗಳು'],
+      rows:[
+        ['Bank accounts','ಬ್ಯಾಂಕ್ ಲೆಕ್ಕಗಳು','3,22,93,720.12'],
+        ['Investments','ಧನ ವಿನಿಯೋಗಗಳು','6,23,96,452.00'],
+        ['Agricultural loans','ಕೃಷಿ ಸಾಲಗಳು','6,36,17,075.00'],
+        ['Non-agricultural loans','ಕೃಷಿಯೇತರ ಸಾಲಗಳು','11,74,40,067.00'],
+        ['Movable assets','ಚರ ಆಸ್ತಿಗಳು','1,43,19,605.16'],
+        ['Closing stock','ಅಂತಿಮ ದಾಸ್ತಾನು','3,13,476.00']
+      ]
+    }
+  ],
+  note:['Chemical fertiliser is listed on page 2. Amount not stated.','ಪುಟ 2ರಲ್ಲಿ ರಾಸಾಯನಿಕ ಗೊಬ್ಬರವನ್ನು ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ. ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿಲ್ಲ.']
+}];
+const certificates = [
+  {
+    file:'gst-certificate.pdf',
+    icon:'FileText',
+    title:['GST Registration Certificate','ಜಿಎಸ್‌ಟಿ ನೋಂದಣಿ ಪ್ರಮಾಣಪತ್ರ'],
+    detail:['Form GST REG-06 and annexures','ಜಿಎಸ್‌ಟಿ ಆರ್‌ಇಜಿ-06 ನಮೂನೆ ಮತ್ತು ಅನುಬಂಧಗಳು'],
+    pages:3
+  },
+  {
+    file:'registration-certificate.pdf',
+    icon:'Award',
+    title:['Society Registration Certificate','ಸಂಘದ ನೋಂದಣಿ ಪ್ರಮಾಣಪತ್ರ'],
+    detail:['Society registration and change of name','ಸಂಘದ ನೋಂದಣಿ ಮತ್ತು ಹೆಸರು ಬದಲಾವಣೆ'],
+    pages:1
+  }
+];
+if(typeof module!=='undefined' && module.exports) module.exports={financialStatements,certificates};
 
 // The branch board gives no dates for its first four entries or end date for the last.
 // Keep the roll separate from the nine photos supplied for the gallery.
@@ -78,36 +155,6 @@ const presidentTerms = [
   ['achaiah',1977,1978],['nanjappa',1978,1980],['manjunath',1981,1983],
   ['kaverappa',1983,1986],['ayyappa',1987,1991],['subbaiah',1991,1996],
   ['ganesh',1996,1999],['subbaiah',1999]
-];
-const slides = [
-  {
-    image:'maldare.jpg',
-    tag:['Kodagu · Established 1976','ಕೊಡಗು · ಸ್ಥಾಪನೆ 1976'],
-    first:['Maldare Badaga','ಮಾಲ್ದಾರೆ ಬಾಡಗ'],
-    second:['Co-operative Society','ಸಹಕಾರ ಸಂಘ'],
-    body:['Members can apply for agricultural and gold loans or choose a savings or fixed deposit.','ಸದಸ್ಯರಿಗೆ ಕೃಷಿ ಸಾಲ, ಚಿನ್ನಾಭರಣ ಸಾಲ ಮತ್ತು ಠೇವಣಿ ಸೌಲಭ್ಯಗಳು ಲಭ್ಯ.'],
-    links:[['loans','Explore Loans','ಸಾಲಗಳ ವಿವರ'],['deposits','View Deposits','ಠೇವಣಿಗಳ ವಿವರ']]
-  },
-  {
-    image:'coffee.webp',
-    tag:['Agricultural services','ಕೃಷಿ ಸೇವೆಗಳು'],
-    first:['From planting','ಬಿತ್ತನೆಯಿಂದ'],
-    second:['to harvest.','ಕೊಯ್ಲಿನವರೆಗೆ.'],
-    body:['Get seeds and fertilisers for your farm. Ask the branch about storage for coffee and black pepper.','ಬಿತ್ತನೆ ಬೀಜ ಮತ್ತು ಗೊಬ್ಬರ ಇಲ್ಲಿ ಲಭ್ಯ. ಕಾಫಿ ಮತ್ತು ಕರಿಮೆಣಸು ಸಂಗ್ರಹಣೆಯ ಬಗ್ಗೆ ಶಾಖೆಯಲ್ಲಿ ವಿಚಾರಿಸಿ.'],
-    links:[['farm','Farm Services','ಕೃಷಿ ಸೇವೆಗಳು'],['loans','Explore Loans','ಸಾಲಗಳ ವಿವರ']]
-  },
-  {
-    image:'hills.webp',
-    tag:['Savings & deposits','ಉಳಿತಾಯ ಮತ್ತು ಠೇವಣಿ'],
-    first:['Small savings.','ಸಣ್ಣ ಉಳಿತಾಯ.'],
-    second:['Bigger plans.','ದೊಡ್ಡ ಕನಸುಗಳು.'],
-    body:['Set aside a little each day with Nitya Nidhi or explore a fixed deposit for a future expense.','ನಿತ್ಯ ನಿಧಿಯೊಂದಿಗೆ ಪ್ರತಿದಿನ ಸ್ವಲ್ಪ ಹಣ ಉಳಿಸಿ ಅಥವಾ ಭವಿಷ್ಯದ ವೆಚ್ಚಗಳಿಗಾಗಿ ನಿರಖು ಠೇವಣಿಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.'],
-    links:[['deposits','View Deposits','ಠೇವಣಿಗಳ ವಿವರ'],['fd','FD Calculator','ಠೇವಣಿ ಲೆಕ್ಕಾಚಾರ']]
-  }
-];
-const quickLinks = [
-  ['emi','Calculator'], ['fd','ChartNoAxesCombined'],
-  ['member','UsersRound'], ['visit','MapPin']
 ];
 // Icon, bilingual product title, bilingual detail, optional search terms.
 const catalogue = {

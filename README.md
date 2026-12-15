@@ -2,7 +2,7 @@
 
 For GitHub Pages, upload **[github-ready/index.html](github-ready/index.html)** directly to the root of the published branch, replacing the existing index.html. This single file includes all photos, fonts, licenses, styles, icons and scripts. Leave the CNAME file unchanged. GitHub Pages does not extract ZIP files automatically.
 
-For local editing, open [index.html](index.html) in the project root. This version needs style.css, content.js, site.js and the complete assets folder next to it. After editing, run `node build-pages.cjs` to regenerate the single-file copy. The ZIP holds the multi-file version and must be extracted before hosting.
+For local editing, open [index.html](index.html) in the project root. This version needs financial-statements.html, event-gallery.html, documents.html, style.css, content.js, site.js and the complete assets folder next to it. After editing, run `node build-pages.cjs` to regenerate the single-file copy. The ZIP holds the multi-file version and must be extracted before hosting.
 
 ## Editing the site
 
@@ -12,19 +12,23 @@ For local editing, open [index.html](index.html) in the project root. This versi
 - Language and text size preferences stay in browser storage. Calculator values stay in memory while the dialog is open. The embedded Google Maps view and outbound links require a connection. When the browser reports that it is offline, the branch photograph replaces the map.
 - This public information site has no account sign-in, application collection, payment processing or online banking integration.
 
+## Staff and event photos
+
+The staff gallery and the Board & Staff list share the `branchStaff` entries in `content.js`. The separate [Event Gallery](event-gallery.html) shows the original `assets/board-meeting.mp4` with a preview frame in `assets/board-meeting.jpg`. The `eventRows` entries hold two or three photos each with bilingual captions and their original dimensions. The portable file uses `?page=events` and embeds the video.
+
 ## Interest rates
 
-The supplied Kannada schedule shows rates effective 1 October 2021. The gold jewellery loan rate was updated separately to 9.90% without a specified effective date. Before publishing a newer schedule, verify it with the branch and update the bilingual date, deposit terms, general and senior rates, and loan entries in `interestRates` in `content.js`. Review the notice in `rates()` in `site.js` at the same time. Calculator defaults are separate examples.
+The website owner confirmed the displayed rates including 9.90% for gold jewellery loans. Update the deposit and loan entries in `interestRates` in `content.js` when the schedule changes. Calculator defaults are separate examples.
+
+## Documents and licences
+
+[Documents & Licences](documents.html) links to the original GST and society registration PDFs. The bilingual `certificates` entries in `content.js` supply their filenames, titles and page counts. The portable site uses `?page=documents`. Check the GST annexures for personal details before publishing.
 
 ## Financial statements
 
-Place only PDFs approved for public release in `assets/`. Add one entry per document to `financialStatements` in `content.js`, newest first. Use this example format with the actual year, filename and titles.
+The dedicated [financial statements page](financial-statements.html) lists all 14 amounts in the two columns of the original PDF and notes the missing fertiliser amount on page two. The owner confirmed 2025–26 as the reporting period. The supplied document has no printed totals, and the two columns of amounts do not sum to the same figure. Verify the complete statement with the society before release.
 
-```js
-{year:'2025–26', file:'statement-2025-26.pdf', title:['Annual financial statements','ವಾರ್ಷಿಕ ಹಣಕಾಸು ವಿವರಗಳು']}
-```
-
-Run `node build-pages.cjs` to include the listed PDFs in the single-file release. When the list is empty, the section shows only the branch contact option.
+For future reports, add the PDF to `assets/` and a new entry to `financialStatements` in `content.js` with the year, file, bilingual tables and any accompanying note. Rebuild the portable version with `node build-pages.cjs`. The portable file uses `?page=statements` to load the separate report page and embeds the original PDF.
 
 ## Checks before public release
 

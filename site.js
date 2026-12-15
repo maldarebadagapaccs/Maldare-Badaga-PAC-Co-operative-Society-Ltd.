@@ -10,7 +10,26 @@ function preference(key,value) {
 }
 let kn = preference('language') !== 'en';
 let size = Number(preference('size')) || 0;
-let currentSlide = 0, category = 'loans', expanded = false;
+const bundled=Boolean(window.siteImages);
+const query=new URLSearchParams(location.search);
+const pages={statements:'financial-statements.html',events:'event-gallery.html',documents:'documents.html'};
+const requestedPage=bundled?query.get('page'):document.body.dataset.page;
+const subpage=Object.hasOwn(pages,requestedPage)?requestedPage:null;
+if(location.protocol==='file:'&&query.has('lang')){
+  kn=query.get('lang')!=='en';
+  preference('language',kn?'kn':'en');
+}
+function pageLink(path){
+  if(!path||location.protocol!=='file:')return path;
+  return path+(path.includes('?')?'&':'?')+'lang='+(kn?'kn':'en');
+}
+const homeLink=key=>pageLink(subpage?'index.html':'')+'#'+key;
+const sectionLink=key=>subpage===key?'#home':pageLink(bundled?'?page='+key:pages[key]);
+function pageLinks(cls){
+  const shortNames=kn&&cls==='navlink'?{events:'ಚಿತ್ರಸಂಪುಟ',documents:'ದಾಖಲೆಗಳು'}:{};
+  return Object.keys(pages).map(key=>`<a class="${cls}" href="${sectionLink(key)}" title="${label(key)}" ${subpage===key?'aria-current="page"':''}>${shortNames[key]?`<span class="wide-name">${label(key)}</span><span class="short-name">${shortNames[key]}</span>`:label(key)}</a>`).join('');
+}
+let category = 'loans', expanded = false;
 const t = (en,kannada) => kn ? kannada : en;
 const shree = () => t('Shree','ಶ್ರೀ');
 const presidentName = key => shree()+' '+t(...presidents[key]);
@@ -32,7 +51,7 @@ const iconBtn = (key,symbol,title) => `<button class="icon-btn" data-go="${key}"
 const call = (text,cls='') => `<a href="tel:+919483393842" class="${cls}">${icon('Phone',18)}${text}</a>`;
 const external = (url,text,cls='') => `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const itemName = item => t(item[1],item[2]);
-const logo = () => `<a class="brand" href="#home"><img width="58" height="58" src="${asset('emblem.svg')}" alt=""><span>${label('society')}<small>${label('sub')}</small></span></a>`;
+const logo = () => `<a class="brand" href="${homeLink('home')}"><img width="58" height="58" src="${asset('emblem.svg')}" alt=""><span>${label('society')}<small>${label('sub')}</small></span></a>`;
 const eyebrow = text => `<div class="eyebrow">${text}</div>`;
 const productKey = (type,i) => type+'-'+i;
 function header(){
@@ -56,42 +75,20 @@ function header(){
       <div class="wrap row">
         ${logo()}
         <nav id="nav" aria-label="${t('Main navigation','ಮುಖ್ಯ ಮೆನು')}">
-          <a class="navlink" href="#home">${label('home')}</a>
-          <a class="navlink" href="#about">${label('about')}</a>
-          <a class="navlink" href="#rates">${label('rates')}</a>
-          <a class="navlink" href="#statements">${label('statements')}</a>
-          <a class="navlink mobile" href="#contact">${label('contact')}</a>
+          <a class="navlink" href="${homeLink('home')}">${label('home')}</a>
+          <a class="navlink" href="${homeLink('people')}">${label('team')}</a>
+          <a class="navlink" href="${homeLink('services')}">${label('services')}</a>
+          <a class="navlink" href="${homeLink('rates')}">${label('rates')}</a>
+          ${pageLinks('navlink')}
+          <a class="navlink mobile" href="${homeLink('contact')}">${label('contact')}</a>
         </nav>
         <div class="row navtools">
-          ${iconBtn('search','Search',label('search'))}
-          <a class="btn green" href="#contact">${label('contact')}${icon('ArrowUpRight',18)}</a>
+          ${subpage?'':iconBtn('search','Search',label('search'))}
+          <a class="btn green" href="${homeLink('contact')}">${label('contact')}${icon('ArrowUpRight',18)}</a>
           <button class="mobile icon-btn" id="navToggle" aria-controls="nav" aria-expanded="false" aria-label="${t('Menu','ಮೆನು')}">${icon('Menu',25)}</button>
         </div>
       </div>
     </header>`;
-}
-function slideText(){
-  const slide=slides[currentSlide];
-  return `${eyebrow(t(...slide.tag))}
-    <h1>${t(...slide.first)} <em>${t(...slide.second)}</em></h1>
-    <p>${t(...slide.body)}</p>
-    <div class="row buttons">${slide.links.map(([key,en,ka],i)=>action(key,t(en,ka)+(i?'':icon('ArrowRight',19)),i?'btn ghost':'btn gold')).join('')}</div>`;
-}
-function hero(){
-  const descriptions=[t('Maldare branch exterior','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ'),t('Robusta coffee cherries in Kodagu','ಕೊಡಗಿನ ರೊಬಸ್ಟಾ ಕಾಫಿ ಹಣ್ಣುಗಳು'),t('Fields in Balamuri, Kodagu','ಕೊಡಗಿನ ಬಲಮುರಿಯ ಗದ್ದೆಗಳು')];
-  return `<section class="hero" aria-label="${t('Highlights','ಮುಖ್ಯಾಂಶಗಳು')}">
-    ${slides.map((s,i)=>`<img alt="${descriptions[i]}" aria-hidden="${i!==currentSlide}" src="${asset(s.image)}" class="scene ${i===currentSlide?'shown':''}" fetchpriority="${i?'low':'high'}">`).join('')}
-    <div class="wrap">
-      <div id="slideText" aria-live="polite" aria-atomic="true">${slideText()}</div>
-      <div class="row controls">
-        <div class="row dots">${slides.map((s,i)=>`<button data-slide="${i}" aria-label="${t(...s.tag)}" aria-pressed="${i===currentSlide}"></button>`).join('')}</div>
-        <div class="row arrows">${iconBtn('prev','ArrowLeft',t('Previous slide','ಹಿಂದಿನ ಚಿತ್ರ'))}${iconBtn('next','ArrowRight',t('Next slide','ಮುಂದಿನ ಚಿತ್ರ'))}</div>
-      </div>
-    </div>
-  </section>
-  <div class="wrap quick">
-    ${quickLinks.map(([key,symbol])=>action(key,icon(symbol,23)+label(key))).join('')}
-  </div>`;
 }
 function serviceSection(){
   return `<section id="services" class="wrap section">
@@ -123,17 +120,25 @@ function portraitDates(key){
   return presidentTerms.filter(row=>row[0]===key).map(termLabel).filter(Boolean).join(' · ');
 }
 function staffGallery(){
-  return `<section id="staff" aria-labelledby="staff-title">
-    <div class="archive-head">
-      <h2 id="staff-title">${label('staff')}</h2>
-      ${action('team',label('team')+icon('ArrowRight',17),'text-link')}
-    </div>
-    <div class="staff-photos">
-      ${branchStaff.map(({photo,name,role})=>`<figure>
-        <img src="${asset(photo)}" loading="lazy" width="172" height="215" alt="">
+  // Unsharp mask and a gentle shadow lift for the two small group-photo crops.
+  return `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="staff-clarity" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" edgeMode="duplicate" result="soft"/>
+        <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.95" k3="-0.95"/>
+        <feComponentTransfer>
+          <feFuncR type="gamma" exponent="0.89"/>
+          <feFuncG type="gamma" exponent="0.89"/>
+          <feFuncB type="gamma" exponent="0.89"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+  <section id="staff" class="staff-photos" aria-label="${label('staff')}">
+      ${branchStaff.map(({photo,name,role,enhancement})=>`<figure>
+        <img src="${asset(photo)}" ${enhancement?`data-enhance="${enhancement}"`:''} loading="lazy" width="172" height="215" alt="">
         <figcaption><strong>${t(...name)}</strong>${t(...role)}</figcaption>
       </figure>`).join('')}
-    </div>
   </section>`;
 }
 function presidentGallery(){
@@ -179,30 +184,42 @@ function movePortrait(step){
   showPortrait((index+step+presidentPhotos.length)%presidentPhotos.length);
 }
 function about(){
-  return `<section id="about" class="pale">
-    <div class="wrap section split">
-      <div class="photo"><img loading="lazy" src="${asset('hills.webp')}" alt="${t('Areca palms and paddy fields in Balamuri, Kodagu','ಕೊಡಗಿನ ಬಲಮುರಿಯ ಅಡಿಕೆ ತೋಟ ಮತ್ತು ಗದ್ದೆ')}"></div>
-      <div class="history">
-        <h2>${t('History of the society','ಸಂಘದ ಇತಿಹಾಸ')}</h2>
-        <p>${t(`The society was founded in Maldare on 27 November 1976. The branch’s list of presidents begins with ${presidentName('madappa')}.`,`ಮಾಲ್ದಾರೆಯಲ್ಲಿ 1976ರ ನವೆಂಬರ್ 27ರಂದು ಸಂಘ ಸ್ಥಾಪನೆಯಾಯಿತು. ಶಾಖೆಯ ಅಧ್ಯಕ್ಷರ ಪಟ್ಟಿಯಲ್ಲಿ ಮೊದಲ ಹೆಸರು ${presidentName('madappa')} ಅವರದು.`)}</p>
-        <p>${t('The society provides crop loans, seeds and fertilisers to local farmers. It had 1,908 members in 2021–22 and marked its 50th anniversary in November 2026.','ಸಂಘವು ಸ್ಥಳೀಯ ರೈತರಿಗೆ ಬೆಳೆ ಸಾಲ, ಬಿತ್ತನೆ ಬೀಜ ಮತ್ತು ಗೊಬ್ಬರ ಒದಗಿಸುತ್ತದೆ. 2021–22ರಲ್ಲಿ ಸಂಘದಲ್ಲಿ 1,908 ಸದಸ್ಯರಿದ್ದರು. 2026ರ ನವೆಂಬರ್‌ನಲ್ಲಿ ಸಂಘಕ್ಕೆ 50 ವರ್ಷ ತುಂಬಿದವು.')}</p>
-        <div id="leadership">${portraits()}</div>
+  return `<section id="about" aria-labelledby="history-title">
+    <div class="wrap history">
+      <div>
+        ${eyebrow(t('Maldare, Kodagu · Est. 1976','ಮಾಲ್ದಾರೆ, ಕೊಡಗು · ಸ್ಥಾಪನೆ 1976'))}
+        <h1 id="history-title">${t('History of the society','ಸಂಘದ ಇತಿಹಾಸ')}</h1>
+        <p>${t(`Maldare Badaga Primary Agricultural Credit Co-operative Society was founded on 27 November 1976. ${presidentName('madappa')} was its first recorded president.`,`ಮಾಲ್ದಾರೆ ಬಾಡಗ ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘವು 1976ರ ನವೆಂಬರ್ 27ರಂದು ಸ್ಥಾಪನೆಯಾಯಿತು. ಸಂಘದ ದಾಖಲೆಯ ಪ್ರಕಾರ ಮೊದಲ ಅಧ್ಯಕ್ಷರು ${presidentName('madappa')}.`)}</p>
+        <p>${t('The society provides crop loans, seeds and fertilisers to local farmers. It had 1,908 members in 2021–22 and marked its 50th anniversary in November 2026.','ಸಂಘವು ಸ್ಥಳೀಯ ರೈತರಿಗೆ ಬೆಳೆ ಸಾಲ, ಬಿತ್ತನೆ ಬೀಜ ಮತ್ತು ರಸಗೊಬ್ಬರ ಒದಗಿಸುತ್ತದೆ. 2021–22ರಲ್ಲಿ ಸಂಘಕ್ಕೆ 1,908 ಸದಸ್ಯರಿದ್ದರು. 2026ರ ನವೆಂಬರ್‌ನಲ್ಲಿ ಸಂಘಕ್ಕೆ 50 ವರ್ಷ ತುಂಬಿದವು.')}</p>
+        <div class="row buttons"><a href="#services" class="btn gold">${label('services')}${icon('ArrowRight',18)}</a>${action('member',label('member'),'btn ghost')}</div>
       </div>
-      ${staffGallery()}
+      <img src="${asset('maldare.jpg')}" alt="${t('Maldare branch building','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ')}" fetchpriority="high">
+    </div>
+  </section>`;
+}
+function people(){
+  return `<section id="people" class="pale" aria-labelledby="people-title">
+    <div class="wrap section">
+      <div class="row archive-head">
+        <h2 id="people-title">${t('Leadership and staff','ಆಡಳಿತ ಮತ್ತು ಸಿಬ್ಬಂದಿ')}</h2>
+        ${action('team',label('team')+icon('ArrowRight',17),'text-link')}
+      </div>
+      <div class="people-grid">
+        <div id="leadership">${portraits()}</div>
+        ${staffGallery()}
+      </div>
       ${presidentGallery()}
     </div>
   </section>`;
 }
 function rates(){
-  const {effective,deposits,loans}=interestRates;
+  const {deposits,loans}=interestRates;
   const percent=value=>value.toFixed(2)+'%';
-  const date=t(...effective);
   const calculatorLink=key=>action(key,label(key)+icon('ArrowUpRight',16),'text-link');
   return `<section id="rates" aria-labelledby="rates-title" class="wrap">
     <div class="row finance-heading">
       <div>
         <h2 id="rates-title">${label('rates')}</h2>
-        <p>${t(`The rates below follow the ${date} schedule, with a revised rate for gold jewellery loans. Call the Maldare branch to confirm current rates.`,`ಇಲ್ಲಿ ${date}ರ ಪಟ್ಟಿಯ ಬಡ್ಡಿದರಗಳನ್ನು ನೀಡಲಾಗಿದೆ. ಚಿನ್ನಾಭರಣ ಸಾಲದ ಬಡ್ಡಿದರವನ್ನು ಪರಿಷ್ಕರಿಸಲಾಗಿದೆ. ಪ್ರಸ್ತುತ ಬಡ್ಡಿದರಗಳಿಗೆ ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ.`)}</p>
       </div>
       ${call(phone,'btn green')}
     </div>
@@ -232,21 +249,117 @@ function rates(){
     </div>
   </section>`;
 }
-function statements(){
-  const reports=financialStatements.map(({year,file,title})=>
-    `<li><a href="${asset(file)}" download="${file}">
-      <span>${year} · ${t(...title)}</span>
-      <span>${t('Download PDF','PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')}</span>
-    </a></li>`).join('');
-  return `<section id="statements" aria-labelledby="statements-title" class="wrap">
-    <div class="row finance-heading">
+// Decode embedded documents and videos only on the page that uses them.
+const mediaLinks=new Map();
+function mediaLink(file){
+  if(!bundled)return asset(file);
+  if(!mediaLinks.has(file)){
+    const [header,data]=asset(file).split(',');
+    let bytes;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(data);
+    else{
+      const binary=atob(data);
+      bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    }
+    const type=header.slice(5,header.indexOf(';'));
+    mediaLinks.set(file,URL.createObjectURL(new Blob([bytes],{type})));
+  }
+  return mediaLinks.get(file);
+}
+function pageTitle(key){
+  return `<div class="report-title"><div class="wrap">
+      <a href="${homeLink('home')}">${icon('ArrowLeft',17)}${label('home')}</a>
+      <h1 id="${key}-title">${label(key)}</h1>
+    </div></div>`;
+}
+function eventGallery(){
+  let index=0;
+  const video=mediaLink('board-meeting.mp4');
+  return `<section id="events" aria-labelledby="events-title">
+    ${pageTitle('events')}
+    <section class="wrap meeting" aria-labelledby="meeting-title" id="meeting">
       <div>
-        <h2 id="statements-title">${label('statements')}</h2>
-        <p>${t('To request a balance sheet or profit and loss statement, call the Maldare branch and specify the financial year.','ಬ್ಯಾಲೆನ್ಸ್ ಶೀಟ್ ಅಥವಾ ಲಾಭ ಮತ್ತು ನಷ್ಟದ ಖಾತೆಯ ಪ್ರತಿ ಪಡೆಯಲು ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ. ಯಾವ ಹಣಕಾಸು ವರ್ಷದ ಪ್ರತಿ ಬೇಕೆಂದು ತಿಳಿಸಿ.')}</p>
+        ${eyebrow(t('Video','ವೀಡಿಯೊ'))}
+        <h2 id="meeting-title">${label('meeting')}</h2>
+        ${external(video,t('Open video','ವೀಡಿಯೊ ತೆರೆಯಿರಿ')+icon('ArrowUpRight',17),'text-link')}
       </div>
-      ${call(label('call'),'btn green')}
+      <video controls playsinline preload="none" width="848" height="480" aria-labelledby="meeting-title"
+        poster="${asset('board-meeting.jpg')}" src="${video}"></video>
+    </section>
+    <div class="wrap event-grid">
+      ${eventRows.map((row,r)=>`<div class="event-row">
+        ${row.map(({file,title,width,height})=>`<button class="event-photo" style="flex-grow:${width/height}" data-go="event-${index++}" aria-haspopup="dialog">
+          <img src="${asset(file)}" alt="" width="${width}" height="${height}" loading="${r?'lazy':'eager'}">
+          <span>${t(...title)}${icon('ArrowUpRight',19)}</span>
+        </button>`).join('')}
+      </div>`).join('')}
     </div>
-    ${reports?`<ul class="statement-list">${reports}</ul>`:''}
+  </section>`;
+}
+function showEvent(index){
+  const photo=eventPhotos[index];
+  const focus=modal.open?document.activeElement?.dataset.go:null;
+  showDialog(t(...photo.title),`<div class="event-view" data-index="${index}">
+    <img src="${asset(photo.file)}" alt="${t(...photo.title)}">
+    <div class="row">
+      ${iconBtn('previousEvent','ArrowLeft',t('Previous photo','ಹಿಂದಿನ ಚಿತ್ರ'))}
+      <span aria-live="polite">${index+1} / ${eventPhotos.length}</span>
+      ${iconBtn('nextEvent','ArrowRight',t('Next photo','ಮುಂದಿನ ಚಿತ್ರ'))}
+    </div>
+  </div>`);
+  if(focus)modal.querySelector('[data-go="'+focus+'"]')?.focus({preventScroll:true});
+}
+function moveEvent(step){
+  const index=Number(modal.querySelector('.event-view').dataset.index);
+  showEvent((index+step+eventPhotos.length)%eventPhotos.length);
+}
+function pdfActions(file,title){
+  const url=mediaLink(file);
+  return `<div class="row report-actions">
+    <a class="btn green" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${t('View PDF','PDF ವೀಕ್ಷಿಸಿ')} · ${title}">${t('View PDF','PDF ವೀಕ್ಷಿಸಿ')}${icon('ArrowUpRight',18)}</a>
+    ${bundled || location.protocol!=='file:' ? `<a class="text-link" href="${url}" download="${file}" aria-label="${t('Download PDF','PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')} · ${title}">${t('Download PDF','PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')}</a>` : ''}
+  </div>`;
+}
+function documentsPage(){
+  return `<section id="documents" aria-labelledby="documents-title">
+    ${pageTitle('documents')}
+    <div class="wrap document-list">
+      ${certificates.map(({file,icon:symbol,title,detail,pages:count})=>`<article class="document-row">
+        <div class="document-symbol">${icon(symbol,30)}</div>
+        <div>
+          <h2>${t(...title)}</h2>
+          <p>${t(...detail)}</p>
+          <span class="document-format">PDF · ${count} ${t(count===1?'page':'pages',count===1?'ಪುಟ':'ಪುಟಗಳು')}</span>
+        </div>
+        ${pdfActions(file,t(...title))}
+      </article>`).join('')}
+    </div>
+  </section>`;
+}
+function statements(){
+  return `<section id="statements" aria-labelledby="statements-title">
+    ${pageTitle('statements')}
+    <div class="wrap report-body">
+      ${financialStatements.map(({year,file,tables,note})=>`<article>
+        <div class="row report-file">
+          <div>
+            ${eyebrow(t('Financial year','ಹಣಕಾಸು ವರ್ಷ')+' '+year)}
+            <h2>${t('Financial report','ಹಣಕಾಸು ವರದಿ')}</h2>
+          </div>
+          ${pdfActions(file,label('statements')+' '+year)}
+        </div>
+        <div class="report-tables">
+          ${tables.map(({title,rows})=>`<table class="figures">
+            <caption>${t(...title)}</caption>
+            <thead><tr><th scope="col">${t('Item','ವಿವರ')}</th><th scope="col">${t('Amount (₹)','ಮೊತ್ತ (₹)')}</th></tr></thead>
+            <tbody>${rows.map(([en,ka,value])=>`<tr><th scope="row">${t(en,ka)}</th><td>${value}</td></tr>`).join('')}</tbody>
+          </table>`).join('')}
+        </div>
+        ${note?`<p class="report-note">${t(...note)}</p>`:''}
+      </article>`).join('')}
+      <p>${t('For other financial years, call the Maldare branch.','ಇತರ ಹಣಕಾಸು ವರ್ಷಗಳ ವರದಿಗಳಿಗಾಗಿ ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ.')} ${call(phone,'text-link')}</p>
+    </div>
   </section>`;
 }
 function contact(){
@@ -263,18 +376,16 @@ function areaMap(){
   if(!navigator.onLine)return `<img class="offline" src="${asset('maldare.jpg')}" alt="${t('Maldare branch exterior','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಕಟ್ಟಡ')}">`;
   return `<iframe title="${t('Maldare branch location','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಸ್ಥಳ')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${mapQuery}&amp;z=18&amp;hl=${kn?'kn':'en'}&amp;output=embed" allowfullscreen></iframe>`;
 }
-for(const event of ['online','offline'])window.addEventListener(event,()=>{$('.map').innerHTML=areaMap()});
+if(!subpage)for(const event of ['online','offline'])window.addEventListener(event,()=>{$('.map').innerHTML=areaMap()});
 function footer(){
-  return `<footer><div class="wrap"><div class="row footer-links">${logo()}<a href="#rates">${label('rates')}</a><a href="#statements">${label('statements')}</a>${action('credits')}<a class="icon-btn" href="#home" aria-label="${label('home')}">${icon('ArrowUp')}</a></div>
+  return `<footer><div class="wrap"><div class="row footer-links">${logo()}<a href="${homeLink('rates')}">${label('rates')}</a>${pageLinks('')}${action('credits')}<a class="icon-btn" href="#home" aria-label="${label('home')}">${icon('ArrowUp')}</a></div>
     <div class="copyright">© ${new Date().getFullYear()} ${label('full')}</div>
   </div></footer>`;
 }
 function updateNav(){
+  if(subpage)return;
   const marker=$('header').getBoundingClientRect().bottom+16;
-  const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-1;
-  const current=atEnd && ['#statements','#contact'].includes(location.hash)
-    ? location.hash.slice(1)
-    : ['contact','statements','about','rates','services'].find(key=>$('#'+key).getBoundingClientRect().top<=marker)||'home';
+  const current=['contact','rates','services','people'].find(key=>$('#'+key).getBoundingClientRect().top<=marker)||'home';
   for(const link of all('.navlink')){
     const active=link.hash==='#'+current;
     if(active && !link.hasAttribute('aria-current'))link.setAttribute('aria-current','location');
@@ -285,11 +396,15 @@ window.addEventListener('scroll',updateNav,{passive:true});
 window.addEventListener('hashchange',updateNav);
 window.addEventListener('resize',updateNav);
 function render(){
+  const player=$('#meeting video');
   document.documentElement.lang=kn?'kn':'en-IN';
   document.documentElement.style.fontSize=(100+size*10)+'%';
-  document.title=label('full')+' | '+t('Kodagu','ಕೊಡಗು');
-  page.innerHTML=header()+`<main id="main">${hero()}${serviceSection()}${rates()}${about()}${statements()}${contact()}</main>`+footer();
-  products();
+  document.title=(subpage?label(subpage)+' | ':'')+label('full')+' | '+t('Kodagu','ಕೊಡಗು');
+  const pageViews={events:eventGallery,statements,documents:documentsPage};
+  const body=subpage?pageViews[subpage]():about()+people()+serviceSection()+rates()+contact();
+  page.innerHTML=header()+`<main id="main">${body}</main>`+footer();
+  if(player)$('#meeting video').replaceWith(player);
+  if(!subpage)products();
 }
 
 function showDialog(title,body){
@@ -321,8 +436,7 @@ function showTeam(){
   const rows=[
     ['Vice President','ಉಪಾಧ್ಯಕ್ಷರು','Shree M. N. Bopanna','ಶ್ರೀ ಎಂ. ಎನ್. ಬೋಪಣ್ಣ'],
     ['Directors','ನಿರ್ದೇಶಕರು','N. K. Prabhakara, H. Lakshmana Puttaswamy, N. Sharif, B. S. Biddappa, G. B. Somaiah, P. T. Yatish, H. M. Madeva, T. R. Sumitha / C. N. Malathi, Leena','ಎನ್. ಕೆ. ಪ್ರಭಾಕರ, ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ, ಎನ್. ಷರೀಫ, ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ, ಜಿ. ಬಿ. ಸೋಮಯ್ಯ, ಪಿ. ಟಿ. ಯತೀಶ್, ಎಚ್. ಎಂ. ಮಾದೇವ, ಟಿ. ಆರ್. ಸುಮಿತ / ಸಿ. ಎನ್. ಮಾಲತಿ, ಲೀನಾ'],
-    ...branchStaff.map(({role,name})=>[...role,...name]),
-    ['Pigmy collector','ಪಿಗ್ಮಿ ಸಂಗ್ರಹಕಾರರು','P. K. Mohan','ಪಿ. ಕೆ. ಮೋಹನ']
+    ...branchStaff.map(({role,name})=>[...role,...name])
   ];
   showDialog(label('team'),`<div class="portraits">${portraits()}</div><p>${t('Contact the branch for the latest board and staff list.','ಮಂಡಳಿ ಮತ್ತು ಸಿಬ್ಬಂದಿಯ ಇತ್ತೀಚಿನ ಪಟ್ಟಿಗಾಗಿ ಶಾಖೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.')}</p>
     <dl>${rows.map(([a,b,c,d])=>`<dt>${t(a,b)}</dt><dd>${t(c,d)}</dd>`).join('')}</dl>
@@ -368,8 +482,11 @@ function calculator(key){
 }
 function searchSite(){
   const items=['loans','deposits','farm','member','emi','fd','about','team','contact','visit'].map(key=>[key,label(key),names[key].join(' ')]);
-  items.push(['rates',label('rates'),[...names.rates,...interestRates.effective,...interestRates.loans.flatMap(row=>row.slice(0,2)),'loan deposit fixed FD interest rates senior citizens ಬಡ್ಡಿ ದರ ಸಾಲ ಠೇವಣಿ ಹಿರಿಯ ನಾಗರಿಕರು'].join(' ')]);
+  items.push(['rates',label('rates'),[...names.rates,...interestRates.loans.flatMap(row=>row.slice(0,2)),'loan deposit fixed FD interest rates senior citizens ಬಡ್ಡಿ ದರ ಸಾಲ ಠೇವಣಿ ಹಿರಿಯ ನಾಗರಿಕರು'].join(' ')]);
   items.push(['statements',label('statements'),names.statements.join(' ')+' financial reports annual accounts balance sheet profit and loss PDF ಹಣಕಾಸು ವರದಿ ಬ್ಯಾಲೆನ್ಸ್ ಶೀಟ್ ಲಾಭ ಮತ್ತು ನಷ್ಟದ ಖಾತೆ']);
+  items.push(['events',label('events'),names.events.join(' ')+' events gallery photos pictures ಚಿತ್ರಗಳು '+eventPhotos.flatMap(photo=>photo.title).join(' ')]);
+  items.push(['meeting',label('meeting'),names.meeting.join(' ')+' video recording ವೀಡಿಯೊ ವಿಡಿಯೋ ಸಭೆ']);
+  items.push(['documents',label('documents'),[...names.documents,'license licenses certificates GST PDF ಪರವಾನಗಿ ಜಿಎಸ್‌ಟಿ',...certificates.flatMap(c=>[...c.title,...c.detail])].join(' ')]);
   items.push(['staff',label('staff'),[...names.staff,'photos portraits team ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳು',...branchStaff.flatMap(({name,role})=>[...name,...role])].join(' ')]);
   items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),'leadership president CEO subbaiah valsaraju ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಸುಬ್ಬಯ್ಯ ವಲ್ಸರಾಜು']);
   items.push(['about',t('History of the society','ಸಂಘದ ಇತಿಹಾಸ'),'history 1976 2026 ಇತಿಹಾಸ ಸ್ಥಾಪನೆ']);
@@ -388,15 +505,6 @@ function searchSite(){
   list();
 }
 
-function changeSlide(index){
-  currentSlide=(index+slides.length)%slides.length;
-  all('.scene').forEach((img,i)=>{
-    img.classList.toggle('shown',i===currentSlide);
-    img.setAttribute('aria-hidden',i!==currentSlide);
-  });
-  all('.dots button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===currentSlide));
-  $('#slideText').innerHTML=slideText();
-}
 function mobileMenu(open){
   $('#navToggle').setAttribute('aria-expanded',open);
   $('#navToggle').innerHTML=icon(open?'X':'Menu',25);
@@ -411,11 +519,15 @@ function go(key,trigger){
   if(key==='team')return showTeam();
   if(key==='terms')return showTerms();
   if(type==='portrait')return showPortrait(Number(id));
+  if(type==='event')return showEvent(Number(id));
+  if(key==='previousEvent'||key==='nextEvent')return moveEvent(key==='previousEvent'?-1:1);
   if(key==='previousPortrait'||key==='nextPortrait')return movePortrait(key==='previousPortrait'?-1:1);
   if(key==='credits')return showCredits();
   if(modal.open)modal.close();
   if(key==='close')return;
-  if(key==='next'||key==='prev')return changeSlide(currentSlide+(key==='next'?1:-1));
+  if(key==='meeting'){location.href=sectionLink('events')+'#meeting';return}
+  if(Object.hasOwn(pages,key)){location.href=sectionLink(key);return}
+  if(subpage&&key==='visit'){location.href=homeLink('contact');return}
   if(key==='more'){
     expanded=!expanded;
     products();
@@ -468,11 +580,14 @@ document.addEventListener('click',e=>{
     document.documentElement.style.fontSize=(100+size*10)+'%';
     all('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b===element));
   }
-  if(data.slide!==undefined)changeSlide(Number(data.slide));
   if(data.go)go(data.go,element);
 });
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 document.addEventListener('keydown',e=>{
+  if(modal.open && modal.querySelector('.event-view') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    return moveEvent(e.key==='ArrowLeft'?-1:1);
+  }
   if(modal.open && modal.querySelector('.portrait-view') && ['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();
     return movePortrait(e.key==='ArrowLeft'?-1:1);
@@ -484,14 +599,8 @@ document.addEventListener('focusin',e=>{
   if(!e.target.closest('header'))mobileMenu(false);
 });
 render();
-let swipeStart;
-
-page.addEventListener('touchstart',e=>{swipeStart=e.target.closest('.hero')?e.changedTouches[0]:null},{passive:true});
-page.addEventListener('touchend',e=>{
-  if(!swipeStart)return;
-  const dx=e.changedTouches[0].clientX-swipeStart.clientX;
-  const dy=e.changedTouches[0].clientY-swipeStart.clientY;
-  if(Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(dy))changeSlide(currentSlide+(dx>0?-1:1));
-  swipeStart=null;
-},{passive:true});
-
+function legacyStatementLink(){
+  if(location.hash==='#statements')location.replace(sectionLink('statements'));
+}
+legacyStatementLink();
+window.addEventListener('hashchange',legacyStatementLink);
