@@ -31,7 +31,7 @@ function pageLinks(cls){
 }
 let category = 'loans', expanded = false;
 const t = (en,kannada) => kn ? kannada : en;
-const honorific = () => t('Sri','ಶ್ರೀ');
+const honorific = () => t('Shri','ಶ್ರೀ');
 const presidentName = key => honorific()+' '+t(...presidents[key]);
 const ceoName = () => honorific()+' '+t('M. G. Valsaraju','ಎಂ. ಜಿ. ವಲ್ಸರಾಜು');
 const label = key => t(...names[key]);
@@ -500,7 +500,7 @@ function searchSite(){
   items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),'leadership vice president CEO ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಉಪಾಧ್ಯಕ್ಷರು ವಲ್ಸರಾಜು '+presidents[currentPresident].join(' ')+' valsaraju']);
   items.push(['about',t('History of the society','ಸಂಘದ ಇತಿಹಾಸ'),'history 1976 2026 ಇತಿಹಾಸ ಸ್ಥಾಪನೆ']);
   items.push(['presidents',label('presidents'),names.presidents.join(' ')+' gallery photos ಭಾವಚಿತ್ರಗಳು']);
-  items.push(['terms',label('terms'),[...names.terms,'sri ಶ್ರೀ',...formerTerms.flatMap(([key])=>presidents[key])].join(' ')]);
+  items.push(['terms',label('terms'),[...names.terms,'shri ಶ್ರೀ',...formerTerms.flatMap(([key])=>presidents[key])].join(' ')]);
   for(const [type,list] of Object.entries(catalogue))list.forEach((p,i)=>items.push([productKey(type,i),itemName(p),[p[1],p[2],p[5]].join(' ')]));
   showDialog(label('search'),`<input type="search" aria-label="${label('search')}" placeholder="${t('Search loans, deposits, branch…','ಸಾಲ, ಠೇವಣಿ, ಶಾಖೆ ಹುಡುಕಿ…')}"><div class="results"></div>`);
   const field=$('input[type=search]');
