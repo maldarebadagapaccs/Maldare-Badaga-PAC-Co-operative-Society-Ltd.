@@ -231,7 +231,7 @@ footer .brand img{background:white;border-radius:50%;padding:2px}
 #leadership :is(img,.blank-photo){width:min(100%,196px)}
 .people-grid h3{margin:0 0 20px;color:var(--forest);font-size:1.4rem}
 #directors{border-block:1px solid #d2dfd6;padding:28px 0}
-#directors ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:0;padding:0;list-style:none}
+#directors ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0;padding:0;list-style:none}
 #directors li{display:flex;gap:12px;padding:0;font-weight:550;line-height:1.7}
 #directors li::before{content:"";flex:none;width:6px;height:6px;margin-top:calc(.85em - 3px);border-radius:50%;background:#b47c21}
 .staff-photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}

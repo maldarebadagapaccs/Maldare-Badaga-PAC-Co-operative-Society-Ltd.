@@ -57,17 +57,17 @@ const eventRows = [
 ];
 const eventPhotos = eventRows.flat();
 
-// Keep the shared entry together as listed in the society profile.
 const directors = [
-  ['N. K. Prabhakara','ಎನ್. ಕೆ. ಪ್ರಭಾಕರ'],
-  ['H. Lakshmana Puttaswamy','ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ'],
-  ['N. Sharif','ಎನ್. ಷರೀಫ'],
-  ['B. S. Biddappa','ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ'],
-  ['G. B. Somaiah','ಜಿ. ಬಿ. ಸೋಮಯ್ಯ'],
-  ['P. T. Yatish','ಪಿ. ಟಿ. ಯತೀಶ್'],
-  ['H. M. Madeva','ಎಚ್. ಎಂ. ಮಾದೇವ'],
-  ['T. R. Sumitha / C. N. Malathi','ಟಿ. ಆರ್. ಸುಮಿತ / ಸಿ. ಎನ್. ಮಾಲತಿ'],
-  ['Leena','ಲೀನಾ']
+  ['Shri N. K. Prabhakara','ಶ್ರೀ ಎನ್. ಕೆ. ಪ್ರಭಾಕರ'],
+  ['Shri H. Lakshmana Puttaswamy','ಶ್ರೀ ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ'],
+  ['Shri N. Sharif','ಶ್ರೀ ಎನ್. ಷರೀಫ'],
+  ['Shri B. S. Biddappa','ಶ್ರೀ ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ'],
+  ['Shri G. B. Somaiah','ಶ್ರೀ ಜಿ. ಬಿ. ಸೋಮಯ್ಯ'],
+  ['Shri P. T. Yatish','ಶ್ರೀ ಪಿ. ಟಿ. ಯತೀಶ್'],
+  ['Shri H. M. Madeva','ಶ್ರೀ ಎಚ್. ಎಂ. ಮಾದೇವ'],
+  ['Smt. T. R. Sumitha','ಶ್ರೀಮತಿ ಟಿ. ಆರ್. ಸುಮಿತ'],
+  ['Smt. C. N. Malathi','ಶ್ರೀಮತಿ ಸಿ. ಎನ್. ಮಾಲತಿ'],
+  ['Smt. Leena','ಶ್ರೀಮತಿ ಲೀನಾ']
 ];
 const branchStaff = [
   {photo:'staff-3.jpg', name:['Priya C. T.','ಪ್ರಿಯ ಸಿ. ಟಿ.'], role:['Accountant','ಲೆಕ್ಕಿಗರು']},
