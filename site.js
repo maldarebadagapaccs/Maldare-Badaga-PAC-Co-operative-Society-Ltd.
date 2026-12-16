@@ -31,9 +31,9 @@ function pageLinks(cls){
 }
 let category = 'loans', expanded = false;
 const t = (en,kannada) => kn ? kannada : en;
-const shree = () => t('Shree','ಶ್ರೀ');
-const presidentName = key => shree()+' '+t(...presidents[key]);
-const ceoName = () => shree()+' '+t('M. G. Valsaraju','ಎಂ. ಜಿ. ವಲ್ಸರಾಜು');
+const honorific = () => t('Sri','ಶ್ರೀ');
+const presidentName = key => honorific()+' '+t(...presidents[key]);
+const ceoName = () => honorific()+' '+t('M. G. Valsaraju','ಎಂ. ಜಿ. ವಲ್ಸರಾಜು');
 const label = key => t(...names[key]);
 const asset = name => window.siteImages?.[name] || 'assets/'+name;
 function icon(name,w=20){
@@ -106,10 +106,13 @@ function products(){
 }
 function portraits(){
   const people=[
-    ['subbaiah',presidentName('subbaiah'),t('President','ಅಧ್ಯಕ್ಷರು')],
+    [currentPresident,presidentName(currentPresident),t('President','ಅಧ್ಯಕ್ಷರು')],
+    [null,'',t('Vice President','ಉಪಾಧ್ಯಕ್ಷರು')],
     ['valsaraju',ceoName(),t('Chief Executive Officer','ಮುಖ್ಯ ಕಾರ್ಯನಿರ್ವಹಣಾಧಿಕಾರಿ')]
   ];
-  return people.map(([src,name,role])=>`<figure><img src="${asset(src+'.jpg')}" loading="lazy" alt="${name}" width="112" height="140">
+  return people.map(([src,name,role])=>`<figure>
+    ${src ? `<img src="${asset(src+'.jpg')}" loading="lazy" alt="" width="172" height="215">`
+          : '<span class="blank-photo" aria-hidden="true"></span>'}
     <figcaption><strong>${name}</strong>${role}</figcaption></figure>`).join('');
 }
 function termLabel([,start,end]){
@@ -117,7 +120,7 @@ function termLabel([,start,end]){
   return end ? start+'–'+end : t('Began in '+start,start+'ರಲ್ಲಿ ಆರಂಭ');
 }
 function portraitDates(key){
-  return presidentTerms.filter(row=>row[0]===key).map(termLabel).filter(Boolean).join(' · ');
+  return formerTerms.filter(row=>row[0]===key).map(termLabel).filter(Boolean).join(' · ');
 }
 function staffGallery(){
   // Unsharp mask and a gentle shadow lift for the two small group-photo crops.
@@ -134,17 +137,20 @@ function staffGallery(){
       </filter>
     </defs>
   </svg>
-  <section id="staff" class="staff-photos" aria-label="${label('staff')}">
+  <section id="staff" aria-labelledby="staff-title">
+    <h3 id="staff-title">${label('staff')}</h3>
+    <div class="staff-photos">
       ${branchStaff.map(({photo,name,role,enhancement})=>`<figure>
         <img src="${asset(photo)}" ${enhancement?`data-enhance="${enhancement}"`:''} loading="lazy" width="172" height="215" alt="">
         <figcaption><strong>${t(...name)}</strong>${t(...role)}</figcaption>
       </figure>`).join('')}
+    </div>
   </section>`;
 }
 function presidentGallery(){
   return `<section id="presidents" aria-labelledby="presidents-title">
     <div class="row archive-head">
-      <h2 id="presidents-title">${t('Presidents of the society','ಸಂಘದ ಅಧ್ಯಕ್ಷರು')}</h2>
+      <h2 id="presidents-title">${label('presidents')}</h2>
       ${action('terms',t('Terms of office','ಅಧಿಕಾರಾವಧಿ')+icon('ArrowUpRight',16),'text-link')}
     </div>
     <div class="archive-grid" id="president-photos">
@@ -158,10 +164,10 @@ function presidentGallery(){
   </section>`;
 }
 function showTerms(){
-  showDialog(t('Presidents and terms','ಅಧ್ಯಕ್ಷರು ಮತ್ತು ಅಧಿಕಾರಾವಧಿ'),`
-    <p class="fine">${t('The branch board lists the first four entries without dates. For the term that began in 1999, it gives only the start year.','ಶಾಖೆಯ ಫಲಕದಲ್ಲಿ ಮೊದಲ ನಾಲ್ಕು ಹೆಸರುಗಳ ಎದುರು ವರ್ಷಗಳನ್ನು ನಮೂದಿಸಿಲ್ಲ. 1999ರಲ್ಲಿ ಆರಂಭವಾದ ಅವಧಿಗೆ ಆರಂಭದ ವರ್ಷವನ್ನು ಮಾತ್ರ ನೀಡಲಾಗಿದೆ.')}</p>
+  showDialog(label('terms'),`
+    <p class="fine">${t('The branch board gives no dates for the first four entries.','ಶಾಖೆಯ ಫಲಕದಲ್ಲಿ ಮೊದಲ ನಾಲ್ಕು ಹೆಸರುಗಳ ಎದುರು ವರ್ಷಗಳನ್ನು ನಮೂದಿಸಿಲ್ಲ.')}</p>
     <table class="terms"><thead><tr><th scope="col">${t('President','ಅಧ್ಯಕ್ಷರು')}</th><th scope="col">${t('Term','ಅಧಿಕಾರಾವಧಿ')}</th></tr></thead>
-      <tbody>${presidentTerms.map(row=>`<tr><th scope="row">${presidentName(row[0])}</th><td>${termLabel(row)||'—'}</td></tr>`).join('')}</tbody>
+      <tbody>${formerTerms.map(row=>`<tr><th scope="row">${presidentName(row[0])}</th><td>${termLabel(row)||'—'}</td></tr>`).join('')}</tbody>
     </table>`);
 }
 function showPortrait(index){
@@ -171,7 +177,7 @@ function showPortrait(index){
   const previous=modal.querySelector('.portrait-view') && document.activeElement?.dataset.go;
   showDialog(name,`<div class="portrait-view" data-index="${index}">
     <img alt="${name}" src="${asset('president-'+key+'.jpg')}">
-    <p>${t('President','ಅಧ್ಯಕ್ಷರು')}${dates?' · '+dates:''}</p>
+    <p>${t('Former president','ಮಾಜಿ ಅಧ್ಯಕ್ಷರು')}${dates?' · '+dates:''}</p>
     <div class="row">${iconBtn('previousPortrait','ArrowLeft',t('Previous portrait','ಹಿಂದಿನ ಭಾವಚಿತ್ರ'))}
       <span>${index+1} / ${presidentPhotos.length}</span>
       ${iconBtn('nextPortrait','ArrowRight',t('Next portrait','ಮುಂದಿನ ಭಾವಚಿತ್ರ'))}
@@ -206,6 +212,10 @@ function people(){
       </div>
       <div class="people-grid">
         <div id="leadership">${portraits()}</div>
+        <section id="directors" aria-labelledby="directors-title">
+          <h3 id="directors-title">${label('directors')}</h3>
+          <ul>${directors.map(name=>`<li>${t(...name)}</li>`).join('')}</ul>
+        </section>
         ${staffGallery()}
       </div>
       ${presidentGallery()}
@@ -433,13 +443,11 @@ function membership(){
 }
 const profile='https://searchcoorg.com/archives/8999';
 function showTeam(){
-  const rows=[
-    ['Vice President','ಉಪಾಧ್ಯಕ್ಷರು','Shree M. N. Bopanna','ಶ್ರೀ ಎಂ. ಎನ್. ಬೋಪಣ್ಣ'],
-    ['Directors','ನಿರ್ದೇಶಕರು','N. K. Prabhakara, H. Lakshmana Puttaswamy, N. Sharif, B. S. Biddappa, G. B. Somaiah, P. T. Yatish, H. M. Madeva, T. R. Sumitha / C. N. Malathi, Leena','ಎನ್. ಕೆ. ಪ್ರಭಾಕರ, ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ, ಎನ್. ಷರೀಫ, ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ, ಜಿ. ಬಿ. ಸೋಮಯ್ಯ, ಪಿ. ಟಿ. ಯತೀಶ್, ಎಚ್. ಎಂ. ಮಾದೇವ, ಟಿ. ಆರ್. ಸುಮಿತ / ಸಿ. ಎನ್. ಮಾಲತಿ, ಲೀನಾ'],
-    ...branchStaff.map(({role,name})=>[...role,...name])
-  ];
   showDialog(label('team'),`<div class="portraits">${portraits()}</div><p>${t('Contact the branch for the latest board and staff list.','ಮಂಡಳಿ ಮತ್ತು ಸಿಬ್ಬಂದಿಯ ಇತ್ತೀಚಿನ ಪಟ್ಟಿಗಾಗಿ ಶಾಖೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.')}</p>
-    <dl>${rows.map(([a,b,c,d])=>`<dt>${t(a,b)}</dt><dd>${t(c,d)}</dd>`).join('')}</dl>
+    <dl>
+      <dt>${label('directors')}</dt><dd>${directors.map(name=>t(...name)).join(', ')}</dd>
+      ${branchStaff.map(({role,name})=>`<dt>${t(...role)}</dt><dd>${t(...name)}</dd>`).join('')}
+    </dl>
     ${action('staff',t('View staff photos','ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳನ್ನು ನೋಡಿ')+icon('ArrowRight',17),'text-link staff-link')}
     <div class="note">${t('The profile records an A audit classification and service awards from Kodagu District Co-operative Central Bank and Apex Bank, Bengaluru.','ಸಂಘದ ಪರಿಚಯದಲ್ಲಿ ‘ಎ’ ವರ್ಗದ ಆಡಿಟ್ ಹಾಗೂ ಕೊಡಗು ಜಿಲ್ಲಾ ಸಹಕಾರ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಮತ್ತು ಬೆಂಗಳೂರಿನ ಅಪೆಕ್ಸ್ ಬ್ಯಾಂಕ್ ನೀಡಿದ ಸೇವಾ ಪುರಸ್ಕಾರಗಳು ದಾಖಲಾಗಿವೆ.')}</div>
     ${external(profile,'Search Coorg Media '+icon('ArrowUpRight',16),'text-link')}`);
@@ -488,10 +496,11 @@ function searchSite(){
   items.push(['meeting',label('meeting'),names.meeting.join(' ')+' video recording ವೀಡಿಯೊ ವಿಡಿಯೋ ಸಭೆ']);
   items.push(['documents',label('documents'),[...names.documents,'license licenses certificates GST PDF ಪರವಾನಗಿ ಜಿಎಸ್‌ಟಿ',...certificates.flatMap(c=>[...c.title,...c.detail])].join(' ')]);
   items.push(['staff',label('staff'),[...names.staff,'photos portraits team ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳು',...branchStaff.flatMap(({name,role})=>[...name,...role])].join(' ')]);
-  items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),'leadership president CEO subbaiah valsaraju ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಸುಬ್ಬಯ್ಯ ವಲ್ಸರಾಜು']);
+  items.push(['directors',label('directors'),[...names.directors,...directors.flat()].join(' ')]);
+  items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),'leadership vice president CEO ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಉಪಾಧ್ಯಕ್ಷರು ವಲ್ಸರಾಜು '+presidents[currentPresident].join(' ')+' valsaraju']);
   items.push(['about',t('History of the society','ಸಂಘದ ಇತಿಹಾಸ'),'history 1976 2026 ಇತಿಹಾಸ ಸ್ಥಾಪನೆ']);
-  items.push(['presidents',t('Presidents’ gallery','ಅಧ್ಯಕ್ಷರ ಭಾವಚಿತ್ರಗಳು'),'presidents gallery photos ಅಧ್ಯಕ್ಷರು ಅಧ್ಯಕ್ಷರ ಭಾವಚಿತ್ರಗಳು']);
-  items.push(['terms',t('Presidents and terms','ಅಧ್ಯಕ್ಷರು ಮತ್ತು ಅಧಿಕಾರಾವಧಿ'),'presidents terms shree ಶ್ರೀ ಅಧ್ಯಕ್ಷರು ಅಧಿಕಾರಾವಧಿ '+Object.values(presidents).flat().join(' ')]);
+  items.push(['presidents',label('presidents'),names.presidents.join(' ')+' gallery photos ಭಾವಚಿತ್ರಗಳು']);
+  items.push(['terms',label('terms'),[...names.terms,'sri ಶ್ರೀ',...formerTerms.flatMap(([key])=>presidents[key])].join(' ')]);
   for(const [type,list] of Object.entries(catalogue))list.forEach((p,i)=>items.push([productKey(type,i),itemName(p),[p[1],p[2],p[5]].join(' ')]));
   showDialog(label('search'),`<input type="search" aria-label="${label('search')}" placeholder="${t('Search loans, deposits, branch…','ಸಾಲ, ಠೇವಣಿ, ಶಾಖೆ ಹುಡುಕಿ…')}"><div class="results"></div>`);
   const field=$('input[type=search]');

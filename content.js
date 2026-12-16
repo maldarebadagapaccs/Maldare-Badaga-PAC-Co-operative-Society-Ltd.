@@ -12,6 +12,9 @@ const names = {
   member: ['Membership','ಸದಸ್ಯತ್ವ'],
   visit: ['Branch Locator','ಶಾಖೆಯ ಸ್ಥಳ'],
   team: ['Board & Staff','ಮಂಡಳಿ ಹಾಗೂ ಸಿಬ್ಬಂದಿ'],
+  directors: ['Directors','ನಿರ್ದೇಶಕರು'],
+  presidents: ['Former presidents','ಮಾಜಿ ಅಧ್ಯಕ್ಷರು'],
+  terms: ['Former presidents and terms','ಮಾಜಿ ಅಧ್ಯಕ್ಷರು ಮತ್ತು ಅವರ ಅಧಿಕಾರಾವಧಿ'],
   staff: ['Branch staff','ಶಾಖೆಯ ಸಿಬ್ಬಂದಿ'],
   statements: ['Financial Statements','ಹಣಕಾಸು ವಿವರಗಳು'],
   events: ['Event Gallery','ಕಾರ್ಯಕ್ರಮಗಳ ಚಿತ್ರಸಂಪುಟ'],
@@ -54,6 +57,18 @@ const eventRows = [
 ];
 const eventPhotos = eventRows.flat();
 
+// Keep the shared entry together as listed in the society profile.
+const directors = [
+  ['N. K. Prabhakara','ಎನ್. ಕೆ. ಪ್ರಭಾಕರ'],
+  ['H. Lakshmana Puttaswamy','ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ'],
+  ['N. Sharif','ಎನ್. ಷರೀಫ'],
+  ['B. S. Biddappa','ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ'],
+  ['G. B. Somaiah','ಜಿ. ಬಿ. ಸೋಮಯ್ಯ'],
+  ['P. T. Yatish','ಪಿ. ಟಿ. ಯತೀಶ್'],
+  ['H. M. Madeva','ಎಚ್. ಎಂ. ಮಾದೇವ'],
+  ['T. R. Sumitha / C. N. Malathi','ಟಿ. ಆರ್. ಸುಮಿತ / ಸಿ. ಎನ್. ಮಾಲತಿ'],
+  ['Leena','ಲೀನಾ']
+];
 const branchStaff = [
   {photo:'staff-3.jpg', name:['Priya C. T.','ಪ್ರಿಯ ಸಿ. ಟಿ.'], role:['Accountant','ಲೆಕ್ಕಿಗರು']},
   {photo:'staff-2.jpg', name:['Nikhitha K. S.','ನಿಖಿತ ಕೆ. ಎಸ್.'], role:['Clerk','ಗುಮಾಸ್ತರು']},
@@ -149,13 +164,16 @@ const presidents = {
   subbaiah: ['C. A. Subbaiah','ಸಿ. ಎ. ಸುಬ್ಬಯ್ಯ'],
   ganesh: ['T. N. Ganesh','ಟಿ. ಎನ್. ಗಣೇಶ್']
 };
-const presidentPhotos = ['madappa','somanna','mk-subbaiah','nanjappa','manjunath','kaverappa','ayyappa','ganesh','subbaiah'];
+const currentPresident = 'subbaiah';
+const presidentPhotos = ['madappa','somanna','mk-subbaiah','nanjappa','manjunath','kaverappa','ayyappa','ganesh','subbaiah']
+  .filter(key=>key!==currentPresident);
 const presidentTerms = [
   ['madappa'],['achaiah'],['somanna'],['mk-subbaiah'],
   ['achaiah',1977,1978],['nanjappa',1978,1980],['manjunath',1981,1983],
   ['kaverappa',1983,1986],['ayyappa',1987,1991],['subbaiah',1991,1996],
   ['ganesh',1996,1999],['subbaiah',1999]
 ];
+const formerTerms = presidentTerms.filter(([key])=>key!==currentPresident);
 // Icon, bilingual product title, bilingual detail, optional search terms.
 const catalogue = {
   loans: [
