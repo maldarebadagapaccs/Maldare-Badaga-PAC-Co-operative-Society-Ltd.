@@ -32,9 +32,9 @@ For future reports, add the PDF to `assets/` and a new entry to `financialStatem
 
 ## Checks before public release
 
-The [society profile on Search Coorg](https://searchcoorg.com/archives/8999) supplies the history, service list, contact, management details and the three authentic society photographs. Confirm permission to republish the building and leadership photographs. No generated photography is included.
+Confirm permission to republish the building and leadership photographs. No generated photography is included.
 
-- Confirm the current president. The introductory listing names ಚೇರಂಡ ನಂದ ಸುಬ್ಬಯ್ಯ and the leadership photograph says ಸಿ.ಎ.ಸುಬ್ಬಯ್ಯ. The page follows the photograph caption and attributes the roles to the published profile. The owner confirmed that T. R. Sumitha and C. N. Malathi are separate directors. Edit the bilingual names and titles in the directors list in content.js. Staff names remain untitled.
+- Confirm the current president. The introductory listing names ಚೇರಂಡ ನಂದ ಸುಬ್ಬಯ್ಯ and the leadership photograph says ಸಿ.ಎ.ಸುಬ್ಬಯ್ಯ. The page follows the photograph caption. The owner confirmed that T. R. Sumitha and C. N. Malathi are separate directors. Edit the bilingual names and titles in the directors list in content.js. Staff names remain untitled.
 - Confirm the phone, service area and current opening hours with the branch. The embedded map and the Google Maps link both use the supplied branch coordinates in `branchCoordinates` in `site.js`. The [India Post listing](https://indiapostgdsonline1.cept.gov.in/MasterPDF/Post_Details.pdf#page=155) lists 571253 for Maldare.
 - The published membership count is for 2021–22. The share capital figures are those in the profile. Check for updated figures, the audit period, product availability, rates and terms before advertising current offers.
 - The EMI calculator assumes fixed monthly payments on a reducing balance. The fixed deposit calculator assumes quarterly compounding over whole years. Both round displayed amounts to rupees. Rates are editable examples. Confirm actual rates, fees, tax treatment and compounding with the branch.
@@ -42,4 +42,4 @@ The [society profile on Search Coorg](https://searchcoorg.com/archives/8999) sup
 
 ## Photograph credits
 
-The [Kodagu coffee](https://commons.wikimedia.org/wiki/File:Ripe_Seeds_Coffee_Robusta_Coorg_Karnataka_India_Feb24_D72_25688.jpg) and [Balamuri farmland](https://commons.wikimedia.org/wiki/File:Areca_Paddy_Mist_Balamuri_Coorg_Feb24_A7C_09428.jpg) photographs are by Timothy A. Gonsalves, via Wikimedia Commons. The resized WebP versions retain the [CC BY-SA 4.0 license](https://creativecommons.org/licenses/by-sa/4.0/). The photographer requests contact before commercial use. His contact information appears on both source pages. The footer links to the photo credits.
+The [Kodagu coffee](https://commons.wikimedia.org/wiki/File:Ripe_Seeds_Coffee_Robusta_Coorg_Karnataka_India_Feb24_D72_25688.jpg) and [Balamuri farmland](https://commons.wikimedia.org/wiki/File:Areca_Paddy_Mist_Balamuri_Coorg_Feb24_A7C_09428.jpg) photographs are by Timothy A. Gonsalves, via Wikimedia Commons. The resized WebP versions retain the [CC BY-SA 4.0 license](https://creativecommons.org/licenses/by-sa/4.0/). The photographer requests contact before commercial use. His contact information appears on both source pages. These two archive images are unused and excluded from the portable build and ZIP.

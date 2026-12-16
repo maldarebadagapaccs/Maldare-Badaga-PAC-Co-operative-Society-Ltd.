@@ -7,7 +7,7 @@ const {financialStatements,certificates} = require('./content.js');
 const types = {'.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.pdf':'application/pdf','.mp4':'video/mp4'};
 const dataURL = file => 'data:'+types[path.extname(file)]+';base64,'+fs.readFileSync(file).toString('base64');
 const images = Object.fromEntries(fs.readdirSync('assets')
-  .filter(name=>types[path.extname(name)]?.startsWith('image/'))
+  .filter(name=>types[path.extname(name)]?.startsWith('image/') && !['coffee.webp','hills.webp'].includes(name))
   .map(name=>[name,dataURL('assets/'+name)]));
 images['board-meeting.mp4']=dataURL('assets/board-meeting.mp4');
 for(const {file} of [...financialStatements,...certificates]){

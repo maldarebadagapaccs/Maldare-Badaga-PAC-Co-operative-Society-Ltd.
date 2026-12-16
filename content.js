@@ -25,7 +25,6 @@ const names = {
   sub: ['PAC Co-operative Society Ltd.','ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ ನಿಯಮಿತ'],
   full: ['Maldare Badaga Primary Agricultural Credit Co-operative Society Ltd.','ಮಾಲ್ದಾರೆ ಬಾಡಗ ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರ ಸಂಘ ನಿಯಮಿತ'],
   place: ['Maldare, Kodagu','ಮಾಲ್ದಾರೆ, ಕೊಡಗು'],
-  credits: ['Photo credits','ಚಿತ್ರಗಳ ಕೃಪೆ'],
   call: ['Call the branch','ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ'],
   search: ['Search','ಹುಡುಕಿ']
 };

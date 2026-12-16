@@ -388,7 +388,7 @@ function areaMap(){
 }
 if(!subpage)for(const event of ['online','offline'])window.addEventListener(event,()=>{$('.map').innerHTML=areaMap()});
 function footer(){
-  return `<footer><div class="wrap"><div class="row footer-links">${logo()}<a href="${homeLink('rates')}">${label('rates')}</a>${pageLinks('')}${action('credits')}<a class="icon-btn" href="#home" aria-label="${label('home')}">${icon('ArrowUp')}</a></div>
+  return `<footer><div class="wrap"><div class="row footer-links">${logo()}<a href="${homeLink('rates')}">${label('rates')}</a>${pageLinks('')}<a class="icon-btn" href="#home" aria-label="${label('home')}">${icon('ArrowUp')}</a></div>
     <div class="copyright">© ${new Date().getFullYear()} ${label('full')}</div>
   </div></footer>`;
 }
@@ -441,22 +441,13 @@ function membership(){
   <div class="facts">${[['1,908','Members (2021–22)','ಸದಸ್ಯರು (2021–22)'],['₹92,62,970','Class A shares','ಎ ವರ್ಗದ ಪಾಲು'],['₹18,596','Class C shares','ಸಿ ವರ್ಗದ ಪಾಲು']].map(([n,en,ka])=>`<span><b>${n}</b>${t(en,ka)}</span>`).join('')}</div>
   <div class="row buttons">${call(phone,'btn green')}${action('visit',label('visit')+icon('ArrowRight',17),'text-link')}</div>`);
 }
-const profile='https://searchcoorg.com/archives/8999';
 function showTeam(){
   showDialog(label('team'),`<div class="portraits">${portraits()}</div><p>${t('Contact the branch for the latest board and staff list.','ಮಂಡಳಿ ಮತ್ತು ಸಿಬ್ಬಂದಿಯ ಇತ್ತೀಚಿನ ಪಟ್ಟಿಗಾಗಿ ಶಾಖೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.')}</p>
     <dl>
       <dt>${label('directors')}</dt><dd>${directors.map(name=>t(...name)).join(', ')}</dd>
       ${branchStaff.map(({role,name})=>`<dt>${t(...role)}</dt><dd>${t(...name)}</dd>`).join('')}
     </dl>
-    ${action('staff',t('View staff photos','ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳನ್ನು ನೋಡಿ')+icon('ArrowRight',17),'text-link staff-link')}
-    <div class="note">${t('The profile records an A audit classification and service awards from Kodagu District Co-operative Central Bank and Apex Bank, Bengaluru.','ಸಂಘದ ಪರಿಚಯದಲ್ಲಿ ‘ಎ’ ವರ್ಗದ ಆಡಿಟ್ ಹಾಗೂ ಕೊಡಗು ಜಿಲ್ಲಾ ಸಹಕಾರ ಕೇಂದ್ರ ಬ್ಯಾಂಕ್ ಮತ್ತು ಬೆಂಗಳೂರಿನ ಅಪೆಕ್ಸ್ ಬ್ಯಾಂಕ್ ನೀಡಿದ ಸೇವಾ ಪುರಸ್ಕಾರಗಳು ದಾಖಲಾಗಿವೆ.')}</div>
-    ${external(profile,'Search Coorg Media '+icon('ArrowUpRight',16),'text-link')}`);
-}
-function showCredits(){
-  showDialog(label('credits'),`<p>${t('Maldare branch, leadership portraits and society information','ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಚಿತ್ರ, ನಾಯಕರ ಭಾವಚಿತ್ರಗಳು ಮತ್ತು ಸಂಘದ ಮಾಹಿತಿ')} · ${external(profile,'Search Coorg Media')}</p>
-  <p>${t('Presidents’ gallery and terms of office · Portraits and records from the Maldare branch.','ಅಧ್ಯಕ್ಷರ ಭಾವಚಿತ್ರಗಳು ಮತ್ತು ಅಧಿಕಾರಾವಧಿ · ಮಾಲ್ದಾರೆ ಶಾಖೆಯ ಭಾವಚಿತ್ರಗಳು ಮತ್ತು ದಾಖಲೆಗಳು.')}</p>
-  <p>${external('https://commons.wikimedia.org/wiki/File:Ripe_Seeds_Coffee_Robusta_Coorg_Karnataka_India_Feb24_D72_25688.jpg',t('Robusta coffee, Kodagu','ರೊಬಸ್ಟಾ ಕಾಫಿ, ಕೊಡಗು'))} · ${external('https://commons.wikimedia.org/wiki/File:Areca_Paddy_Mist_Balamuri_Coorg_Feb24_A7C_09428.jpg',t('Areca palms and paddy, Balamuri','ಅಡಿಕೆ ತೋಟ ಮತ್ತು ಗದ್ದೆ, ಬಲಮುರಿ'))}<br>
-  © Timothy A. Gonsalves / Wikimedia Commons · ${external('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}<br>${t('Resized and converted to WebP. Display crops vary by screen.','ಗಾತ್ರ ಬದಲಿಸಿ ವೆಬ್‌ಪಿ ರೂಪಕ್ಕೆ ಪರಿವರ್ತಿಸಲಾಗಿದೆ. ಪರದೆಗೆ ಅನುಗುಣವಾಗಿ ಚಿತ್ರದ ಭಾಗ ಕಾಣಿಸುತ್ತದೆ.')}</p>`);
+    ${action('staff',t('View staff photos','ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳನ್ನು ನೋಡಿ')+icon('ArrowRight',17),'text-link staff-link')}`);
 }
 function calculator(key){
   const loan=key==='emi';
@@ -531,7 +522,6 @@ function go(key,trigger){
   if(type==='event')return showEvent(Number(id));
   if(key==='previousEvent'||key==='nextEvent')return moveEvent(key==='previousEvent'?-1:1);
   if(key==='previousPortrait'||key==='nextPortrait')return movePortrait(key==='previousPortrait'?-1:1);
-  if(key==='credits')return showCredits();
   if(modal.open)modal.close();
   if(key==='close')return;
   if(key==='meeting'){location.href=sectionLink('events')+'#meeting';return}
