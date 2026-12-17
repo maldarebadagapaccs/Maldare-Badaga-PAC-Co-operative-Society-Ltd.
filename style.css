@@ -101,6 +101,15 @@ p{color:var(--muted);line-height:1.7}
 .figures tbody th{font-weight:500}
 .figures td,.figures th:last-child{text-align:right;color:var(--green);font-weight:700}
 .report-body p a{vertical-align:middle;white-space:nowrap}
+#turnover,#yashaswini{margin-top:36px;padding-top:32px;border-top:1px solid var(--line)}
+#turnover h2{margin:0 0 22px;font-size:clamp(1.6rem,3vw,2rem)}
+.turnover th:first-child{width:24%;min-width:7rem}
+.turnover tbody th{white-space:nowrap}
+.turnover-value{display:grid;grid-template-columns:minmax(0,1fr) 7ch;gap:12px;align-items:center}
+.turnover-value span{height:10px;border-radius:6px;background:var(--pale)}
+.turnover-value span::before{content:"";display:block;width:var(--share);height:100%;border-radius:inherit;background:var(--green)}
+#yashaswini{margin-bottom:0;padding-bottom:0}
+#yashaswini .document-format{margin-bottom:10px}
 .document-list{max-width:1120px;padding-block:18px 60px}
 .document-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding-block:38px}
 .document-row+.document-row{border-top:1px solid var(--line)}
@@ -240,7 +249,6 @@ footer .brand img{background:white;border-radius:50%;padding:2px}
 .staff-photos figure:first-child img{object-position:center 40%}
 .staff-photos [data-enhance]{border-radius:0;clip-path:inset(2% round 12px);transform:scale(1.04167)}
 .staff-photos [data-enhance="soma"]{object-position:right center;filter:url(#staff-clarity) contrast(1.03)}
-.staff-photos [data-enhance="mohan"]{filter:url(#staff-clarity) contrast(1.08) saturate(.90)}
 @media(min-width:951px){
   #leadership figcaption strong{font-size:1.2rem}
 }

@@ -123,7 +123,7 @@ function portraitDates(key){
   return formerTerms.filter(row=>row[0]===key).map(termLabel).filter(Boolean).join(' · ');
 }
 function staffGallery(){
-  // Unsharp mask and a gentle shadow lift for the two small group-photo crops.
+  // Only the small group-photo crop needs extra clarity.
   return `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <defs>
       <filter id="staff-clarity" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -347,6 +347,32 @@ function documentsPage(){
     </div>
   </section>`;
 }
+function turnoverTable(){
+  const peak=Math.max(...turnoverCrore.map(([,amount])=>amount));
+  return `<section id="turnover" aria-labelledby="turnover-title">
+    <h2 id="turnover-title">${t('Annual turnover','ವಾರ್ಷಿಕ ವಹಿವಾಟು')}</h2>
+    <table class="figures turnover" aria-labelledby="turnover-title">
+      <thead><tr><th scope="col">${t('Financial year','ಹಣಕಾಸು ವರ್ಷ')}</th><th scope="col">${t('Turnover (₹ crore)','ವಹಿವಾಟು (₹ ಕೋಟಿಗಳಲ್ಲಿ)')}</th></tr></thead>
+      <tbody>${turnoverCrore.map(([year,amount])=>`<tr>
+        <th scope="row">${year}</th>
+        <td><div class="turnover-value"><span aria-hidden="true" style="--share:${100*amount/peak}%"></span>${amount.toFixed(2)}</div></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </section>`;
+}
+function directoryRow(){
+  const {file,title,pages,kodaguPage}=hospitalDirectory;
+  return `<article id="yashaswini" class="document-row">
+    <div class="document-symbol">${icon('FileText',30)}</div>
+    <div>
+      <h2>${t(...title)}</h2>
+      <p>${t('Hospital addresses and contact numbers by district.','ಜಿಲ್ಲಾವಾರು ಆಸ್ಪತ್ರೆಗಳ ವಿಳಾಸ ಮತ್ತು ದೂರವಾಣಿ ಸಂಖ್ಯೆಗಳು.')}</p>
+      <span class="document-format">PDF · ${pages} ${t('pages','ಪುಟಗಳು')} · ${t('Created May 2023','ಮೇ 2023ರಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ')}</span>
+      <a class="text-link" href="${mediaLink(file)}#page=${kodaguPage}" target="_blank" rel="noopener noreferrer">${t('Kodagu hospitals · Page '+kodaguPage,'ಕೊಡಗಿನ ಆಸ್ಪತ್ರೆಗಳು · ಪುಟ '+kodaguPage)}${icon('ArrowUpRight',16)}</a>
+    </div>
+    ${pdfActions(file,t(...title))}
+  </article>`;
+}
 function statements(){
   return `<section id="statements" aria-labelledby="statements-title">
     ${pageTitle('statements')}
@@ -369,6 +395,8 @@ function statements(){
         ${note?`<p class="report-note">${t(...note)}</p>`:''}
       </article>`).join('')}
       <p>${t('For other financial years, call the Maldare branch.','ಇತರ ಹಣಕಾಸು ವರ್ಷಗಳ ವರದಿಗಳಿಗಾಗಿ ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ.')} ${call(phone,'text-link')}</p>
+      ${turnoverTable()}
+      ${directoryRow()}
     </div>
   </section>`;
 }
@@ -483,6 +511,8 @@ function searchSite(){
   const items=['loans','deposits','farm','member','emi','fd','about','team','contact','visit'].map(key=>[key,label(key),names[key].join(' ')]);
   items.push(['rates',label('rates'),[...names.rates,...interestRates.loans.flatMap(row=>row.slice(0,2)),'loan deposit fixed FD interest rates senior citizens ಬಡ್ಡಿ ದರ ಸಾಲ ಠೇವಣಿ ಹಿರಿಯ ನಾಗರಿಕರು'].join(' ')]);
   items.push(['statements',label('statements'),names.statements.join(' ')+' financial reports annual accounts balance sheet profit and loss PDF ಹಣಕಾಸು ವರದಿ ಬ್ಯಾಲೆನ್ಸ್ ಶೀಟ್ ಲಾಭ ಮತ್ತು ನಷ್ಟದ ಖಾತೆ']);
+  items.push(['turnover',t('Annual turnover','ವಾರ್ಷಿಕ ವಹಿವಾಟು'),'annual turnover crore ವಾರ್ಷಿಕ ವಹಿವಾಟು ಕೋಟಿ']);
+  items.push(['yashaswini',t(...hospitalDirectory.title),hospitalDirectory.title.join(' ')+' yeshasvini yeshaswini hospital directory Kodagu ಕೊಡಗು ಆಸ್ಪತ್ರೆ']);
   items.push(['events',label('events'),names.events.join(' ')+' events gallery photos pictures ಚಿತ್ರಗಳು '+eventPhotos.flatMap(photo=>photo.title).join(' ')]);
   items.push(['meeting',label('meeting'),names.meeting.join(' ')+' video recording ವೀಡಿಯೊ ವಿಡಿಯೋ ಸಭೆ']);
   items.push(['documents',label('documents'),[...names.documents,'license licenses certificates GST PDF ಪರವಾನಗಿ ಜಿಎಸ್‌ಟಿ',...certificates.flatMap(c=>[...c.title,...c.detail])].join(' ')]);
@@ -525,6 +555,7 @@ function go(key,trigger){
   if(modal.open)modal.close();
   if(key==='close')return;
   if(key==='meeting'){location.href=sectionLink('events')+'#meeting';return}
+  if(key==='turnover'||key==='yashaswini'){location.href=sectionLink('statements')+'#'+key;return}
   if(Object.hasOwn(pages,key)){location.href=sectionLink(key);return}
   if(subpage&&key==='visit'){location.href=homeLink('contact');return}
   if(key==='more'){

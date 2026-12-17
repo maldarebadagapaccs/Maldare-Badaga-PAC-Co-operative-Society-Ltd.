@@ -31,6 +31,7 @@ const names = {
 // Group photos by row so different aspect ratios fit without cropping.
 const eventRows = [
   [
+    {file:'event-group.jpg',title:['Outdoor group photo','ಹೊರಾಂಗಣ ಸಮೂಹ ಚಿತ್ರ'],width:4096,height:3072},
     {file:'event-gathering.jpg',title:['Society gathering','ಸಂಘದ ಕಾರ್ಯಕ್ರಮ'],width:1280,height:960},
     {file:'event-team.jpg',title:['A group photo at the branch','ಶಾಖೆಯಲ್ಲಿ ಸಮೂಹ ಚಿತ್ರ'],width:1280,height:1280}
   ],
@@ -73,7 +74,7 @@ const branchStaff = [
   {photo:'staff-2.jpg', name:['Nikhitha K. S.','ನಿಖಿತ ಕೆ. ಎಸ್.'], role:['Clerk','ಗುಮಾಸ್ತರು']},
   {photo:'staff-1.jpg', name:['G. C. Gagan','ಜಿ. ಸಿ. ಗಗನ್'], role:['Attender','ಪರಿಚಾರಕರು']},
   {photo:'staff-soma.png', name:['Y. N. Soma','ವೈ. ಎನ್. ಸೋಮ'], role:['Sales Attender','ಮಾರಾಟ ಪರಿಚಾರಕರು'], enhancement:'soma'},
-  {photo:'staff-mohan.png', name:['P. K. Mohan','ಪಿ. ಕೆ. ಮೋಹನ'], role:['Pigmy Collector','ಪಿಗ್ಮಿ ಸಂಗ್ರಹಕಾರರು'], enhancement:'mohan'}
+  {photo:'staff-mohan.jpg', name:['P. K. Mohan','ಪಿ. ಕೆ. ಮೋಹನ'], role:['Pigmy Collector','ಪಿಗ್ಮಿ ಸಂಗ್ರಹಕಾರರು']}
 ];
 
 // Rates confirmed by the society.
@@ -97,6 +98,22 @@ const interestRates = {
     ['Pigmy overdraft','ಪಿಗ್ಮಿ ಓವರ್‌ಡ್ರಾಫ್ಟ್',13],
     ['Loan against deposit','ಠೇವಣಿ ಆಧಾರಿತ ಸಾಲ',['Deposit rate + 2 percentage points','ಠೇವಣಿ ಬಡ್ಡಿದರ + 2%']]
   ]
+};
+
+// Financial year and annual turnover in crore rupees, supplied by the society.
+const turnoverCrore = [
+  ['2020–21',47.23],
+  ['2021–22',72.76],
+  ['2022–23',73.25],
+  ['2023–24',77.91],
+  ['2024–25',120.29],
+  ['2025–26',134.65]
+];
+const hospitalDirectory = {
+  file:'yashaswini.pdf',
+  title:['Yashaswini network hospitals','ಯಶಸ್ವಿನಿ ಯೋಜನೆಯ ಆಸ್ಪತ್ರೆಗಳು'],
+  pages:32,
+  kodaguPage:21
 };
 
 // Preserve the report's column order. Page two gives no amount for fertiliser.
@@ -147,7 +164,7 @@ const certificates = [
     pages:1
   }
 ];
-if(typeof module!=='undefined' && module.exports) module.exports={financialStatements,certificates};
+if(typeof module!=='undefined' && module.exports) module.exports={financialStatements,certificates,hospitalDirectory};
 
 // The branch board gives no dates for its first four entries or end date for the last.
 // Keep the roll separate from the nine photos supplied for the gallery.

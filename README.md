@@ -26,6 +26,8 @@ The website owner confirmed the displayed rates including 9.90% for gold jewelle
 
 ## Financial statements
 
+Update annual turnover in `turnoverCrore` in `content.js` using crore rupees. The separate `hospitalDirectory` entry points to the Yashaswini PDF. Check its page count, creation date, and Kodagu page link whenever the directory changes.
+
 The dedicated [financial statements page](financial-statements.html) lists all 14 amounts in the two columns of the original PDF and notes the missing fertiliser amount on page two. The owner confirmed 2025–26 as the reporting period. The supplied document has no printed totals, and the two columns of amounts do not sum to the same figure. Verify the complete statement with the society before release.
 
 For future reports, add the PDF to `assets/` and a new entry to `financialStatements` in `content.js` with the year, file, bilingual tables and any accompanying note. Rebuild the portable version with `node build-pages.cjs`. The portable file uses `?page=statements` to load the separate report page and embeds the original PDF.
