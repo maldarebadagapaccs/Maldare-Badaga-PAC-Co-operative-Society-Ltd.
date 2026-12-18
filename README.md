@@ -2,7 +2,7 @@
 
 For GitHub Pages, upload **[github-ready/index.html](github-ready/index.html)** directly to the root of the published branch, replacing the existing index.html. This single file includes all photos, fonts, licenses, styles, icons and scripts. Leave the CNAME file unchanged. GitHub Pages does not extract ZIP files automatically.
 
-For local editing, open [index.html](index.html) in the project root. This version needs financial-statements.html, event-gallery.html, documents.html, style.css, content.js, site.js and the complete assets folder next to it. After editing, run `node build-pages.cjs` to regenerate the single-file copy. The ZIP holds the multi-file version and must be extracted before hosting.
+For local editing, open [index.html](index.html) in the project root. This version needs financial-statements.html, hospitals.html, event-gallery.html, documents.html, style.css, content.js, site.js and the complete assets folder next to it. After editing, run `node build-pages.cjs` to regenerate the single-file copy. The ZIP holds the multi-file version and must be extracted before hosting.
 
 ## Editing the site
 
@@ -26,11 +26,15 @@ The website owner confirmed the displayed rates including 9.90% for gold jewelle
 
 ## Financial statements
 
-Update annual turnover in `turnoverCrore` in `content.js` using crore rupees. The separate `hospitalDirectory` entry points to the Yashaswini PDF. Check its page count, creation date, and Kodagu page link whenever the directory changes.
+Update the six-year financial summary in `annualFigures` in `content.js`. The financial year ends in the year shown on the supplied spreadsheet. All three columns are in ₹ crore. The 2025–26 summary and report show different profit amounts. Review the bilingual note in `annualTable` when either source changes.
 
 The dedicated [financial statements page](financial-statements.html) lists all 14 amounts in the two columns of the original PDF and notes the missing fertiliser amount on page two. The owner confirmed 2025–26 as the reporting period. The supplied document has no printed totals, and the two columns of amounts do not sum to the same figure. Verify the complete statement with the society before release.
 
 For future reports, add the PDF to `assets/` and a new entry to `financialStatements` in `content.js` with the year, file, bilingual tables and any accompanying note. Rebuild the portable version with `node build-pages.cjs`. The portable file uses `?page=statements` to load the separate report page and embeds the original PDF.
+
+## Yashaswini Hospitals
+
+[Yashaswini Hospitals](hospitals.html) uses the `hospitalDirectory` entry in `content.js`. Check the creation date, page count and Kodagu page number whenever the PDF changes. The portable file uses `?page=hospitals`.
 
 ## Checks before public release
 

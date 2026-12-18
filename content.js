@@ -17,6 +17,7 @@ const names = {
   terms: ['Former presidents and terms','ಮಾಜಿ ಅಧ್ಯಕ್ಷರು ಮತ್ತು ಅವರ ಅಧಿಕಾರಾವಧಿ'],
   staff: ['Branch staff','ಶಾಖೆಯ ಸಿಬ್ಬಂದಿ'],
   statements: ['Financial Statements','ಹಣಕಾಸು ವಿವರಗಳು'],
+  hospitals: ['Yashaswini Hospitals','ಯಶಸ್ವಿನಿ ಆಸ್ಪತ್ರೆಗಳು'],
   events: ['Event Gallery','ಕಾರ್ಯಕ್ರಮಗಳ ಚಿತ್ರಸಂಪುಟ'],
   documents: ['Documents & Licences','ದಾಖಲೆಗಳು ಮತ್ತು ಪರವಾನಗಿಗಳು'],
   meeting: ['Board Meeting','ಆಡಳಿತ ಮಂಡಳಿ ಸಭೆ'],
@@ -59,7 +60,7 @@ const eventPhotos = eventRows.flat();
 
 const directors = [
   ['Shri N. K. Prabhakara','ಶ್ರೀ ಎನ್. ಕೆ. ಪ್ರಭಾಕರ'],
-  ['Shri H. Lakshmana Puttaswamy','ಶ್ರೀ ಎಚ್. ಲಕ್ಷ್ಮಣ ಪುಟ್ಟಸ್ವಾಮಿ'],
+  ['Shri H. Puttaswamy','ಶ್ರೀ ಎಚ್. ಪುಟ್ಟಸ್ವಾಮಿ'],
   ['Shri N. Sharif','ಶ್ರೀ ಎನ್. ಷರೀಫ'],
   ['Shri B. S. Biddappa','ಶ್ರೀ ಬಿ. ಎಸ್. ಬಿದ್ದಪ್ಪ'],
   ['Shri G. B. Somaiah','ಶ್ರೀ ಜಿ. ಬಿ. ಸೋಮಯ್ಯ'],
@@ -100,14 +101,14 @@ const interestRates = {
   ]
 };
 
-// Financial year and annual turnover in crore rupees, supplied by the society.
-const turnoverCrore = [
-  ['2020–21',47.23],
-  ['2021–22',72.76],
-  ['2022–23',73.25],
-  ['2023–24',77.91],
-  ['2024–25',120.29],
-  ['2025–26',134.65]
+// The spreadsheet uses the closing year of each financial year. All three measures are in ₹ crore.
+const annualFigures = [
+  {year:'2020–21',turnover:47.23,profit:12.23,workingCapital:13.81},
+  {year:'2021–22',turnover:72.76,profit:19.25,workingCapital:16.24},
+  {year:'2022–23',turnover:73.25,profit:21.68,workingCapital:18.00},
+  {year:'2023–24',turnover:77.91,profit:23.29,workingCapital:22.94},
+  {year:'2024–25',turnover:120.29,profit:26.63,workingCapital:25.03},
+  {year:'2025–26',turnover:134.65,profit:28.89,workingCapital:27.78}
 ];
 const hospitalDirectory = {
   file:'yashaswini.pdf',

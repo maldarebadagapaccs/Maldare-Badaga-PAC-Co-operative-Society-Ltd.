@@ -12,7 +12,7 @@ let kn = preference('language') !== 'en';
 let size = Number(preference('size')) || 0;
 const bundled=Boolean(window.siteImages);
 const query=new URLSearchParams(location.search);
-const pages={statements:'financial-statements.html',events:'event-gallery.html',documents:'documents.html'};
+const pages={statements:'financial-statements.html',hospitals:'hospitals.html',events:'event-gallery.html',documents:'documents.html'};
 const requestedPage=bundled?query.get('page'):document.body.dataset.page;
 const subpage=Object.hasOwn(pages,requestedPage)?requestedPage:null;
 if(location.protocol==='file:'&&query.has('lang')){
@@ -26,13 +26,14 @@ function pageLink(path){
 const homeLink=key=>pageLink(subpage?'index.html':'')+'#'+key;
 const sectionLink=key=>subpage===key?'#home':pageLink(bundled?'?page='+key:pages[key]);
 function pageLinks(cls){
-  const shortNames=kn&&cls==='navlink'?{events:'ಚಿತ್ರಸಂಪುಟ',documents:'ದಾಖಲೆಗಳು'}:{};
+  const shortNames=cls==='navlink'?(kn?{events:'ಚಿತ್ರಸಂಪುಟ',documents:'ದಾಖಲೆಗಳು'}:{documents:'Documents',hospitals:'Hospitals'}):{};
   return Object.keys(pages).map(key=>`<a class="${cls}" href="${sectionLink(key)}" title="${label(key)}" ${subpage===key?'aria-current="page"':''}>${shortNames[key]?`<span class="wide-name">${label(key)}</span><span class="short-name">${shortNames[key]}</span>`:label(key)}</a>`).join('');
 }
 let category = 'loans', expanded = false;
 const t = (en,kannada) => kn ? kannada : en;
 const honorific = () => t('Shri','ಶ್ರೀ');
 const presidentName = key => honorific()+' '+t(...presidents[key]);
+const vicePresident = ['M. N. Bopanna','ಎಂ. ಎನ್. ಬೋಪಣ್ಣ'];
 const ceoName = () => honorific()+' '+t('M. G. Valsaraju','ಎಂ. ಜಿ. ವಲ್ಸರಾಜು');
 const label = key => t(...names[key]);
 const asset = name => window.siteImages?.[name] || 'assets/'+name;
@@ -107,12 +108,11 @@ function products(){
 function portraits(){
   const people=[
     [currentPresident,presidentName(currentPresident),t('President','ಅಧ್ಯಕ್ಷರು')],
-    [null,'',t('Vice President','ಉಪಾಧ್ಯಕ್ಷರು')],
+    ['bopanna',honorific()+' '+t(...vicePresident),t('Vice President','ಉಪಾಧ್ಯಕ್ಷರು')],
     ['valsaraju',ceoName(),t('Chief Executive Officer','ಮುಖ್ಯ ಕಾರ್ಯನಿರ್ವಹಣಾಧಿಕಾರಿ')]
   ];
   return people.map(([src,name,role])=>`<figure>
-    ${src ? `<img src="${asset(src+'.jpg')}" loading="lazy" alt="" width="172" height="215">`
-          : '<span class="blank-photo" aria-hidden="true"></span>'}
+    <span class="leader-photo"><img class="${src}" src="${asset(src+'.jpg')}" loading="lazy" alt="" width="172" height="215"></span>
     <figcaption><strong>${name}</strong>${role}</figcaption></figure>`).join('');
 }
 function termLabel([,start,end]){
@@ -347,31 +347,50 @@ function documentsPage(){
     </div>
   </section>`;
 }
-function turnoverTable(){
-  const peak=Math.max(...turnoverCrore.map(([,amount])=>amount));
+function annualTable(){
+  const crore=t('₹ crore','₹ ಕೋಟಿ');
+  const columns=[
+    {key:'turnover',name:t('Turnover','ವಹಿವಾಟು')},
+    {key:'profit',name:t('Profit','ಲಾಭ')},
+    {key:'workingCapital',name:t('Working capital','ಕಾರ್ಯನಿರತ ಬಂಡವಾಳ')}
+  ];
+  const peaks=columns.map(({key})=>Math.max(...annualFigures.map(row=>row[key])));
   return `<section id="turnover" aria-labelledby="turnover-title">
-    <h2 id="turnover-title">${t('Annual turnover','ವಾರ್ಷಿಕ ವಹಿವಾಟು')}</h2>
-    <table class="figures turnover" aria-labelledby="turnover-title">
-      <thead><tr><th scope="col">${t('Financial year','ಹಣಕಾಸು ವರ್ಷ')}</th><th scope="col">${t('Turnover (₹ crore)','ವಹಿವಾಟು (₹ ಕೋಟಿಗಳಲ್ಲಿ)')}</th></tr></thead>
-      <tbody>${turnoverCrore.map(([year,amount])=>`<tr>
-        <th scope="row">${year}</th>
-        <td><div class="turnover-value"><span aria-hidden="true" style="--share:${100*amount/peak}%"></span>${amount.toFixed(2)}</div></td>
+    <h2 id="turnover-title">${t('Annual financial summary','ವಾರ್ಷಿಕ ಹಣಕಾಸು ಸಾರಾಂಶ')}</h2>
+    <table class="figures turnover" aria-labelledby="turnover-title" aria-describedby="profit-note">
+      <thead><tr><th scope="col">${t('Financial year','ಹಣಕಾಸು ವರ್ಷ')}</th>
+        ${columns.map(({name})=>`<th scope="col">${name}<small>${crore}</small></th>`).join('')}
+      </tr></thead>
+      <tbody>${annualFigures.map(row=>`<tr>
+        <th scope="row">${row.year}</th>
+        ${columns.map(({key},i)=>`<td><div class="turnover-value"><span aria-hidden="true" style="--share:${100*row[key]/peaks[i]}%"></span>${row[key].toFixed(2)}</div></td>`).join('')}
       </tr>`).join('')}</tbody>
     </table>
+    <p class="report-note" id="profit-note">${t('For 2025–26, the annual summary lists profit of ₹28.89 crore. The financial report lists net profit of ₹28,89,308.04.','2025–26ರ ವಾರ್ಷಿಕ ಸಾರಾಂಶದಲ್ಲಿ ಲಾಭ ₹28.89 ಕೋಟಿ ಎಂದು ನಮೂದಿಸಲಾಗಿದೆ. ಹಣಕಾಸು ವರದಿಯಲ್ಲಿ ನಿವ್ವಳ ಲಾಭ ₹28,89,308.04 ಎಂದು ನಮೂದಿಸಲಾಗಿದೆ.')}</p>
   </section>`;
 }
-function directoryRow(){
+function hospitals(){
   const {file,title,pages,kodaguPage}=hospitalDirectory;
-  return `<article id="yashaswini" class="document-row">
-    <div class="document-symbol">${icon('FileText',30)}</div>
-    <div>
-      <h2>${t(...title)}</h2>
-      <p>${t('Hospital addresses and contact numbers by district.','ಜಿಲ್ಲಾವಾರು ಆಸ್ಪತ್ರೆಗಳ ವಿಳಾಸ ಮತ್ತು ದೂರವಾಣಿ ಸಂಖ್ಯೆಗಳು.')}</p>
-      <span class="document-format">PDF · ${pages} ${t('pages','ಪುಟಗಳು')} · ${t('Created May 2023','ಮೇ 2023ರಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ')}</span>
-      <a class="text-link" href="${mediaLink(file)}#page=${kodaguPage}" target="_blank" rel="noopener noreferrer">${t('Kodagu hospitals · Page '+kodaguPage,'ಕೊಡಗಿನ ಆಸ್ಪತ್ರೆಗಳು · ಪುಟ '+kodaguPage)}${icon('ArrowUpRight',16)}</a>
+  const kodaguUrl=mediaLink(file)+'#page='+kodaguPage;
+  return `<section id="hospitals" aria-labelledby="hospitals-title">
+    ${pageTitle('hospitals')}
+    <div class="wrap document-list">
+      <article class="document-row">
+        <div class="document-symbol">${icon('FileText',30)}</div>
+        <div>
+          <h2>${t('Hospital directory by district','ಜಿಲ್ಲಾವಾರು ಆಸ್ಪತ್ರೆಗಳ ಪಟ್ಟಿ')}</h2>
+          <p>${t('Hospital names, addresses, phone numbers and email addresses.','ಆಸ್ಪತ್ರೆಗಳ ಹೆಸರು, ವಿಳಾಸ, ದೂರವಾಣಿ ಸಂಖ್ಯೆ ಮತ್ತು ಇಮೇಲ್ ವಿಳಾಸ.')}</p>
+          <span class="document-format">PDF · ${pages} ${t('pages','ಪುಟಗಳು')} · ${t('Created May 2023','ಮೇ 2023ರಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ')}</span>
+        </div>
+        ${pdfActions(file,t(...title))}
+      </article>
+      <div class="row hospital-local">
+        <a class="text-link" href="${kodaguUrl}" target="_blank" rel="noopener noreferrer">${t('Kodagu hospitals · Page '+kodaguPage,'ಕೊಡಗಿನ ಆಸ್ಪತ್ರೆಗಳು · ಪುಟ '+kodaguPage)}${icon('ArrowUpRight',16)}</a>
+        <p>${t('Call the hospital to confirm current participation before visiting.','ಭೇಟಿ ನೀಡುವ ಮೊದಲು ಆಸ್ಪತ್ರೆಯು ಈಗಲೂ ಯೋಜನೆಯಡಿ ಸೇವೆ ನೀಡುತ್ತದೆಯೇ ಎಂದು ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.')}</p>
+      </div>
+      ${navigator.pdfViewerEnabled? `<iframe class="directory-preview" title="${t(...title)}" src="${kodaguUrl}" loading="lazy"></iframe>`:''}
     </div>
-    ${pdfActions(file,t(...title))}
-  </article>`;
+  </section>`;
 }
 function statements(){
   return `<section id="statements" aria-labelledby="statements-title">
@@ -395,8 +414,7 @@ function statements(){
         ${note?`<p class="report-note">${t(...note)}</p>`:''}
       </article>`).join('')}
       <p>${t('For other financial years, call the Maldare branch.','ಇತರ ಹಣಕಾಸು ವರ್ಷಗಳ ವರದಿಗಳಿಗಾಗಿ ಮಾಲ್ದಾರೆ ಶಾಖೆಗೆ ಕರೆ ಮಾಡಿ.')} ${call(phone,'text-link')}</p>
-      ${turnoverTable()}
-      ${directoryRow()}
+      ${annualTable()}
     </div>
   </section>`;
 }
@@ -438,7 +456,7 @@ function render(){
   document.documentElement.lang=kn?'kn':'en-IN';
   document.documentElement.style.fontSize=(100+size*10)+'%';
   document.title=(subpage?label(subpage)+' | ':'')+label('full')+' | '+t('Kodagu','ಕೊಡಗು');
-  const pageViews={events:eventGallery,statements,documents:documentsPage};
+  const pageViews={events:eventGallery,statements,hospitals,documents:documentsPage};
   const body=subpage?pageViews[subpage]():about()+people()+serviceSection()+rates()+contact();
   page.innerHTML=header()+`<main id="main">${body}</main>`+footer();
   if(player)$('#meeting video').replaceWith(player);
@@ -511,14 +529,14 @@ function searchSite(){
   const items=['loans','deposits','farm','member','emi','fd','about','team','contact','visit'].map(key=>[key,label(key),names[key].join(' ')]);
   items.push(['rates',label('rates'),[...names.rates,...interestRates.loans.flatMap(row=>row.slice(0,2)),'loan deposit fixed FD interest rates senior citizens ಬಡ್ಡಿ ದರ ಸಾಲ ಠೇವಣಿ ಹಿರಿಯ ನಾಗರಿಕರು'].join(' ')]);
   items.push(['statements',label('statements'),names.statements.join(' ')+' financial reports annual accounts balance sheet profit and loss PDF ಹಣಕಾಸು ವರದಿ ಬ್ಯಾಲೆನ್ಸ್ ಶೀಟ್ ಲಾಭ ಮತ್ತು ನಷ್ಟದ ಖಾತೆ']);
-  items.push(['turnover',t('Annual turnover','ವಾರ್ಷಿಕ ವಹಿವಾಟು'),'annual turnover crore ವಾರ್ಷಿಕ ವಹಿವಾಟು ಕೋಟಿ']);
-  items.push(['yashaswini',t(...hospitalDirectory.title),hospitalDirectory.title.join(' ')+' yeshasvini yeshaswini hospital directory Kodagu ಕೊಡಗು ಆಸ್ಪತ್ರೆ']);
+  items.push(['turnover',t('Turnover, profit and working capital','ವಹಿವಾಟು, ಲಾಭ ಮತ್ತು ಕಾರ್ಯನಿರತ ಬಂಡವಾಳ'),'annual turnover crore profit working capital financial summary ವಾರ್ಷಿಕ ವಹಿವಾಟು ಕೋಟಿ ಲಾಭ ಕಾರ್ಯನಿರತ ಬಂಡವಾಳ']);
+  items.push(['hospitals',label('hospitals'),hospitalDirectory.title.join(' ')+' yeshasvini yeshaswini hospital directory Kodagu ಕೊಡಗು ಆಸ್ಪತ್ರೆ']);
   items.push(['events',label('events'),names.events.join(' ')+' events gallery photos pictures ಚಿತ್ರಗಳು '+eventPhotos.flatMap(photo=>photo.title).join(' ')]);
   items.push(['meeting',label('meeting'),names.meeting.join(' ')+' video recording ವೀಡಿಯೊ ವಿಡಿಯೋ ಸಭೆ']);
   items.push(['documents',label('documents'),[...names.documents,'license licenses certificates GST PDF ಪರವಾನಗಿ ಜಿಎಸ್‌ಟಿ',...certificates.flatMap(c=>[...c.title,...c.detail])].join(' ')]);
   items.push(['staff',label('staff'),[...names.staff,'photos portraits team ಸಿಬ್ಬಂದಿಯ ಭಾವಚಿತ್ರಗಳು',...branchStaff.flatMap(({name,role})=>[...name,...role])].join(' ')]);
   items.push(['directors',label('directors'),[...names.directors,...directors.flat()].join(' ')]);
-  items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),'leadership vice president CEO ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಉಪಾಧ್ಯಕ್ಷರು ವಲ್ಸರಾಜು '+presidents[currentPresident].join(' ')+' valsaraju']);
+  items.push(['leadership',t('Society leadership','ಸಂಘದ ನಾಯಕತ್ವ'),['leadership vice president CEO ನಾಯಕತ್ವ ಅಧ್ಯಕ್ಷರು ಉಪಾಧ್ಯಕ್ಷರು ವಲ್ಸರಾಜು valsaraju',...presidents[currentPresident],...vicePresident].join(' ')]);
   items.push(['about',t('History of the society','ಸಂಘದ ಇತಿಹಾಸ'),'history 1976 2026 ಇತಿಹಾಸ ಸ್ಥಾಪನೆ']);
   items.push(['presidents',label('presidents'),names.presidents.join(' ')+' gallery photos ಭಾವಚಿತ್ರಗಳು']);
   items.push(['terms',label('terms'),[...names.terms,'shri ಶ್ರೀ',...formerTerms.flatMap(([key])=>presidents[key])].join(' ')]);
@@ -555,7 +573,7 @@ function go(key,trigger){
   if(modal.open)modal.close();
   if(key==='close')return;
   if(key==='meeting'){location.href=sectionLink('events')+'#meeting';return}
-  if(key==='turnover'||key==='yashaswini'){location.href=sectionLink('statements')+'#'+key;return}
+  if(key==='turnover'){location.href=sectionLink('statements')+'#'+key;return}
   if(Object.hasOwn(pages,key)){location.href=sectionLink(key);return}
   if(subpage&&key==='visit'){location.href=homeLink('contact');return}
   if(key==='more'){
@@ -631,6 +649,7 @@ document.addEventListener('focusin',e=>{
 render();
 function legacyStatementLink(){
   if(location.hash==='#statements')location.replace(sectionLink('statements'));
+  if(location.hash==='#yashaswini')location.replace(sectionLink('hospitals'));
 }
 legacyStatementLink();
 window.addEventListener('hashchange',legacyStatementLink);
